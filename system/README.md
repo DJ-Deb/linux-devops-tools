@@ -938,3 +938,169 @@ System Status      : NORMAL
 | Above 100% | Load average exceeds the number of CPU cores |
 
 **Note:** Load percentage is a normalized load indicator, not actual CPU utilization. Linux load average also includes tasks waiting for certain I/O operations.
+
+
+## 8. User Management Script (`user_management.sh`)
+
+### Overview
+A Bash utility for managing Linux user accounts and group memberships. It simplifies common system administration tasks through a command-based interface.
+
+### Features
+
+- **Create User:** Create a new Linux user with a home directory and Bash shell.
+- **Modify User:** Change an existing user's login shell.
+- **Delete User:** Delete a user account and optionally remove their home directory.
+- **Group Management:** Add users to existing Linux groups.
+- **Lock User:** Lock a user account to prevent password-based authentication.
+- **Unlock User:** Unlock a previously locked user account.
+- **User Information:** Display UID, GID, home directory, shell, and group membership.
+- **List Users:** Display regular users with UID, username, and home directory.
+- **Logging:** Record user management operations with timestamps.
+- **Input Validation:** Validate usernames and check user and group existence.
+- **Root Permission Check:** Require root privileges to execute the script.
+
+### Requirements
+
+- Linux operating system
+- Bash
+- Root or sudo privileges
+- Standard Linux utilities:
+  - `useradd`
+  - `usermod`
+  - `userdel`
+  - `passwd`
+  - `id`
+  - `getent`
+  - `groups`
+  - `awk`
+
+### Installation & Execution
+
+```bash
+chmod +x user_management.sh
+```
+
+Run the script using:
+
+```bash
+sudo ./user_management.sh <operation> <username> [additional_argument]
+```
+
+### Available Commands
+
+| Command | Description | Example |
+|---|---|---|
+| `create` | Create a new user | `sudo ./user_management.sh create john` |
+| `modify` | Change user's login shell | `sudo ./user_management.sh modify john /bin/zsh` |
+| `delete` | Delete a user and home directory | `sudo ./user_management.sh delete john` |
+| `add-group` | Add user to a group | `sudo ./user_management.sh add-group john developers` |
+| `lock` | Lock a user account | `sudo ./user_management.sh lock john` |
+| `unlock` | Unlock a user account | `sudo ./user_management.sh unlock john` |
+| `info` | Display user information | `sudo ./user_management.sh info john` |
+| `list` | List regular system users | `sudo ./user_management.sh list` |
+
+### Sample Output
+
+**1. Creating a User**
+
+```text
+$ sudo ./user_management.sh create john
+
+User created: john
+New password:
+Retype new password:
+passwd: password updated successfully
+```
+
+**2. Modifying a User**
+
+```text
+$ sudo ./user_management.sh modify john /bin/zsh
+
+Shell updated for john
+```
+
+**3. Adding a User to a Group**
+
+```text
+$ sudo ./user_management.sh add-group john developers
+
+john added to developers
+```
+
+**4. Locking a User**
+
+```text
+$ sudo ./user_management.sh lock john
+
+User locked: john
+```
+
+**5. Displaying User Information**
+
+```text
+$ sudo ./user_management.sh info john
+
+==========================================
+USER INFORMATION
+==========================================
+uid=1001(john) gid=1001(john) groups=1001(john),1002(developers)
+john:x:1001:1001::/home/john:/bin/zsh
+john : john developers
+==========================================
+```
+
+**6. Listing Users**
+
+```text
+$ sudo ./user_management.sh list
+
+==========================================
+SYSTEM USERS
+==========================================
+john                 UID: 1001     HOME: /home/john
+admin                UID: 1002     HOME: /home/admin
+==========================================
+```
+
+**7. Deleting a User**
+
+```text
+$ sudo ./user_management.sh delete john
+
+WARNING: This will delete user john.
+Are you sure? (yes/no): yes
+User deleted: john
+```
+
+### Log File
+
+The script generates a log file named:
+
+```text
+user_management.log
+```
+
+Each successful operation is recorded with a timestamp.
+
+Example:
+
+```text
+2026-12-01 10:30:15 | CREATED user=john
+2026-12-01 10:35:20 | MODIFIED user=john shell=/bin/zsh
+2026-12-01 10:40:10 | GROUP_ADDED user=john group=developers
+2026-12-01 10:45:30 | LOCKED user=john
+2026-12-01 10:50:00 | DELETED user=john
+```
+
+### Configuration
+
+| Variable | Description | Default |
+|---|---|---|
+| `LOG_FILE` | File used to record management operations | `user_management.log` |
+| `GREEN` | Success message color | Green |
+| `RED` | Error message color | Red |
+| `YELLOW` | Warning message color | Yellow |
+| `NC` | Reset terminal color | No Color |
+
+**Note:** User deletion with `userdel -r` removes the user's home directory and mail spool where supported. Review the account and its data before confirming deletion.
