@@ -1104,3 +1104,172 @@ Example:
 | `NC` | Reset terminal color | No Color |
 
 **Note:** User deletion with `userdel -r` removes the user's home directory and mail spool where supported. Review the account and its data before confirming deletion.
+
+
+## 9. Service Management Script (`service_management.sh`)
+
+### Overview
+
+A Bash utility for managing Linux services through systemd. It simplifies common service administration tasks and records service management operations in a log file.
+
+### Features
+
+- **Start Service:** Start a stopped systemd service.
+- **Stop Service:** Stop a running systemd service.
+- **Restart Service:** Restart a service.
+- **Reload Service:** Reload service configuration without performing a full restart, if supported by the service.
+- **Enable Service:** Configure a service to start automatically during system boot.
+- **Disable Service:** Prevent a service from starting automatically during system boot.
+- **Service Status:** Display detailed information about a service, including its active state.
+- **List Running Services:** Display all currently running systemd services.
+- **Service Validation:** Check whether the specified service unit exists before performing an operation.
+- **Dependency Check:** Verify that `systemctl` is available before execution.
+- **Logging:** Record successful and failed service management operations with timestamps.
+- **Colored Output:** Display success, error, and warning messages using terminal colors.
+
+### Requirements
+
+- Linux operating system using systemd
+- Bash
+- `systemctl` (systemd)
+- `awk`
+- `grep`
+- Root or sudo privileges for operations that require elevated permissions
+
+### Installation & Execution
+
+```bash
+chmod +x service_management.sh
+```
+
+Run the script using:
+
+```bash
+sudo ./service_management.sh <operation> <service_name>
+```
+
+### Available Commands
+
+| Command | Description | Example |
+|---|---|---|
+| `start` | Start a service | `sudo ./service_management.sh start nginx` |
+| `stop` | Stop a service | `sudo ./service_management.sh stop nginx` |
+| `restart` | Restart a service | `sudo ./service_management.sh restart nginx` |
+| `reload` | Reload service configuration | `sudo ./service_management.sh reload nginx` |
+| `enable` | Enable service at boot | `sudo ./service_management.sh enable nginx` |
+| `disable` | Disable service at boot | `sudo ./service_management.sh disable nginx` |
+| `status` | Display service status | `sudo ./service_management.sh status nginx` |
+| `list` | List currently running services | `sudo ./service_management.sh list` |
+
+### Sample Output
+
+**1. Starting a Service**
+
+```text
+$ sudo ./service_management.sh start nginx
+
+Service started: nginx
+```
+
+**2. Stopping a Service**
+
+```text
+$ sudo ./service_management.sh stop nginx
+
+Stopping service: nginx
+Service stopped: nginx
+```
+
+**3. Restarting a Service**
+
+```text
+$ sudo ./service_management.sh restart nginx
+
+Service restarted: nginx
+```
+
+**4. Reloading a Service**
+
+```text
+$ sudo ./service_management.sh reload nginx
+
+Service configuration reloaded: nginx
+```
+
+**5. Enabling a Service**
+
+```text
+$ sudo ./service_management.sh enable nginx
+
+Service enabled at boot: nginx
+```
+
+**6. Displaying Service Status**
+
+```text
+$ sudo ./service_management.sh status nginx
+
+● nginx.service - A high performance web server
+     Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled)
+     Active: active (running)
+```
+
+**7. Listing Running Services**
+
+```text
+$ sudo ./service_management.sh list
+
+UNIT             LOAD   ACTIVE SUB     DESCRIPTION
+nginx.service    loaded active running A high performance web server
+ssh.service      loaded active running OpenBSD Secure Shell server
+cron.service     loaded active running Regular background program processing daemon
+```
+
+**8. Handling Invalid Services**
+
+```text
+$ sudo ./service_management.sh start invalid-service
+
+Service unit not found: invalid-service
+```
+
+### Log File
+
+The script generates a log file named:
+
+```text
+service_management.log
+```
+
+Each start, stop, restart, reload, enable, and disable operation is recorded with a timestamp and execution result.
+
+Example:
+
+```text
+2026-12-01 10:30:15 | START service=nginx result=SUCCESS
+2026-12-01 10:35:20 | STOP service=nginx result=SUCCESS
+2026-12-01 10:40:10 | RESTART service=nginx result=SUCCESS
+2026-12-01 10:45:30 | RELOAD service=nginx result=SUCCESS
+2026-12-01 10:50:00 | ENABLE service=nginx result=SUCCESS
+2026-12-01 10:55:00 | DISABLE service=nginx result=SUCCESS
+```
+
+### Configuration
+
+| Variable | Description | Default |
+|---|---|---|
+| `LOG_FILE` | File used to record service operations | `service_management.log` |
+| `GREEN` | Success message color | Green |
+| `RED` | Error message color | Red |
+| `YELLOW` | Warning message color | Yellow |
+| `NC` | Reset terminal color | No Color |
+
+### Important Notes
+
+- The script requires a systemd-based Linux distribution. It will not work on systems that use alternatives such as OpenRC or SysVinit.
+- Some operations require root privileges. Run the script with `sudo` when necessary.
+- Not every service supports `reload`. If unsupported, use `restart` when appropriate.
+- `enable` and `start` are different operations: enabling configures startup at boot, while starting activates the service immediately.
+- `disable` does not stop an already running service.
+- The `status` command displays systemd output directly and is not recorded in the log file.
+- The `list` command displays running services only, not all installed service units.
