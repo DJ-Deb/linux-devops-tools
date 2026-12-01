@@ -893,6 +893,7 @@ Example:
 uptime_check_20261201.log
 ```
 
+
 CSV structure:
 
 | Column | Description |
@@ -904,33 +905,36 @@ CSV structure:
 | `load_15m` | 15-minute load average |
 | `cpu_cores` | Number of available CPU cores |
 | `load_per_core` | Average 1-minute load per CPU core |
+| `load_percentage` | Normalized system load percentage relative to available CPU cores |
 | `status` | Overall system load status |
 
-**Configuration:**
+**Load Percentage Calculation:**
 
-Customize monitoring behavior by modifying these variables:
+The script calculates normalized system load using the 1-minute load average and the number of available CPU cores.
 
-```bash
-INTERVAL=5
-LOAD_THRESHOLD=80
+Formula:
 
-LOG_FILE="uptime_check_$(date +%Y%m%d).log"
+```text
+Load Percentage = (1-Minute Load Average / CPU Cores) × 100
 ```
 
-| Variable | Default | Purpose |
-|---|---:|---|
-| `INTERVAL` | 5 seconds | Delay between monitoring cycles |
-| `LOAD_THRESHOLD` | 80% | Normalized system load alert threshold |
-| `LOG_FILE` | Daily log | Stores uptime monitoring records |
+Example:
 
-**Requirements:**
+```text
+CPU Cores          : 8
+1-Minute Load      : 2.40
+Load Per Core      : 0.30
+Load Percentage   : 30.00%
+System Status      : NORMAL
+```
 
-- Linux operating system
-- Bash shell
-- `uptime`
-- `awk`
-- `date`
-- `nproc`
-- Access to `/proc/uptime` and `/proc/loadavg`
+**Load Percentage Interpretation:**
 
-**Note:** Root privileges are not normally required.
+| Load Percentage | Interpretation |
+|---|---|
+| Below 80% | Normal load |
+| 80% or above | High load |
+| 100% | Load average equals the number of CPU cores |
+| Above 100% | Load average exceeds the number of CPU cores |
+
+**Note:** Load percentage is a normalized load indicator, not actual CPU utilization. Linux load average also includes tasks waiting for certain I/O operations.
