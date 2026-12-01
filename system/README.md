@@ -792,3 +792,145 @@ LOG_FILE="process_monitor_$(date +%Y%m%d).log"
 - `wc`
 
 **Note:** Root privileges are not normally required. However, processes belonging to other users may have limited visibility depending on system permissions.
+
+
+### 7. System Uptime & Load Monitoring (`uptime_check.sh`)
+
+Continuously monitors Linux system uptime, load averages, and CPU core utilization to evaluate overall server load and availability.
+
+**Features:**
+
+- **System Uptime:** Display how long the server has been running.
+- **Uptime in Seconds:** Retrieve precise system uptime in seconds.
+- **1-Minute Load Average:** Monitor short-term system load.
+- **5-Minute Load Average:** Monitor medium-term system load.
+- **15-Minute Load Average:** Monitor long-term system load.
+- **CPU Core Detection:** Automatically detect the number of available CPU cores.
+- **Load Per Core:** Calculate average system load per CPU core.
+- **Load Percentage:** Calculate normalized load relative to available CPU cores.
+- **Threshold Monitoring:** Generate high-load alerts when normalized load reaches the configured threshold.
+- **Health Status:** Display `NORMAL` or `HIGH LOAD` based on system load.
+- **CSV Logging:** Store timestamped uptime and load statistics.
+- **Continuous Monitoring:** Automatically refresh system statistics at configurable intervals.
+
+**Execution:**
+
+1. Navigate to the script directory:
+
+```bash
+cd linux-scripts
+```
+
+2. Give execution permission:
+
+```bash
+chmod +x uptime_check.sh
+```
+
+3. Execute the script:
+
+```bash
+./uptime_check.sh
+```
+
+**Alternative execution using Bash:**
+
+```bash
+bash uptime_check.sh
+```
+
+**Stop Monitoring:**
+
+Press `Ctrl + C` to stop the monitoring process.
+
+**Example Output:**
+
+```text
+==========================================
+       SYSTEM UPTIME MONITOR
+==========================================
+Hostname    : linux-server
+CPU Cores   : 8
+Interval    : 5s
+Log File    : uptime_check_20261201.log
+Press Ctrl+C to stop.
+==========================================
+
+==========================================
+SYSTEM STATUS - 2026-12-01 22:15:00
+==========================================
+
+[UPTIME INFORMATION]
+System Uptime  : up 5 days, 3 hours
+Uptime Seconds : 442800
+
+[LOAD AVERAGES]
+1 Minute Load  : 2.40
+5 Minute Load  : 1.80
+15 Minute Load : 1.20
+
+[CPU INFORMATION]
+CPU Cores      : 8
+Load Per Core  : 0.30
+Load Level     : 30.00%
+
+System Status  : NORMAL
+
+==========================================
+Next check in 5 seconds...
+==========================================
+```
+
+*Output values are illustrative.*
+
+**Generated Log File:**
+
+The script automatically creates a daily log file in the current working directory.
+
+Example:
+
+```text
+uptime_check_20261201.log
+```
+
+CSV structure:
+
+| Column | Description |
+|---|---|
+| `timestamp` | Date and time of monitoring |
+| `uptime` | Human-readable system uptime |
+| `load_1m` | 1-minute load average |
+| `load_5m` | 5-minute load average |
+| `load_15m` | 15-minute load average |
+| `cpu_cores` | Number of available CPU cores |
+| `load_per_core` | Average 1-minute load per CPU core |
+| `status` | Overall system load status |
+
+**Configuration:**
+
+Customize monitoring behavior by modifying these variables:
+
+```bash
+INTERVAL=5
+LOAD_THRESHOLD=80
+
+LOG_FILE="uptime_check_$(date +%Y%m%d).log"
+```
+
+| Variable | Default | Purpose |
+|---|---:|---|
+| `INTERVAL` | 5 seconds | Delay between monitoring cycles |
+| `LOAD_THRESHOLD` | 80% | Normalized system load alert threshold |
+| `LOG_FILE` | Daily log | Stores uptime monitoring records |
+
+**Requirements:**
+
+- Linux operating system
+- Bash shell
+- `uptime`
+- `awk`
+- `date`
+- `nproc`
+- Access to `/proc/uptime` and `/proc/loadavg`
+
+**Note:** Root privileges are not normally required.
