@@ -349,3 +349,446 @@ LOG_FILE="cpu_monitor_$(date +%Y%m%d).log"
 - Access to `/proc/loadavg`
 
 **Note:** The script requires `mpstat`, which is provided by the `sysstat` package. Root privileges are not normally required.
+
+
+### 4. Memory Monitoring (`memory_monitor.sh`)
+
+Continuously monitors system RAM and Swap memory utilization, providing real-time memory statistics and threshold-based health alerts.
+
+**Features:**
+
+- **Total RAM:** Display total physical memory.
+- **Used RAM:** Monitor currently used memory.
+- **Available RAM:** Display memory available for new applications.
+- **RAM Utilization:** Calculate RAM usage percentage.
+- **Total Swap:** Display total swap memory.
+- **Used Swap:** Monitor currently used swap memory.
+- **Free Swap:** Display available swap memory.
+- **Swap Utilization:** Calculate swap usage percentage.
+- **Threshold Monitoring:** Generate critical alerts when RAM or Swap usage exceeds configured limits.
+- **Overall Health Status:** Determine the server's memory health.
+- **CSV Logging:** Store timestamped memory statistics in a CSV log file.
+- **Continuous Monitoring:** Monitor memory usage at configurable intervals.
+
+**Execution:**
+
+1. Navigate to the script directory:
+
+```bash
+cd linux-scripts
+```
+
+2. Give execution permission:
+
+```bash
+chmod +x memory_monitor.sh
+```
+
+3. Execute the script:
+
+```bash
+./memory_monitor.sh
+```
+
+**Alternative execution using Bash:**
+
+```bash
+bash memory_monitor.sh
+```
+
+**Stop Monitoring:**
+
+Press `Ctrl + C` to stop the monitoring process.
+
+**Example Output:**
+
+```text
+==========================================
+       MEMORY MONITORING UTILITY
+==========================================
+Hostname       : linux-server
+Total RAM      : 16Gi
+Total Swap     : 4Gi
+Interval       : 3s
+RAM Threshold  : 80%
+Swap Threshold : 70%
+Log File       : memory_monitor_20261201.log
+Press Ctrl+C to stop.
+==========================================
+
+==========================================
+Timestamp : 2026-12-01 22:15:00
+==========================================
+
+[RAM INFORMATION]
+Total RAM     : 16384 MB
+Used RAM      : 6144 MB
+Available RAM : 10240 MB
+RAM Usage     : 37.50%
+RAM Status    : HEALTHY
+
+[SWAP INFORMATION]
+Total Swap    : 4096 MB
+Used Swap     : 512 MB
+Free Swap     : 3584 MB
+Swap Usage    : 12.50%
+Swap Status   : HEALTHY
+
+[OVERALL STATUS]
+SERVER MEMORY STATUS: HEALTHY
+```
+
+*Output values are illustrative.*
+
+**Generated CSV Log File:**
+
+The script automatically creates a daily CSV log file in the current working directory.
+
+Example:
+
+```text
+memory_monitor_20261201.log
+```
+
+CSV structure:
+
+| Column | Description |
+|---|---|
+| `timestamp` | Date and time of monitoring |
+| `total_ram_mb` | Total physical RAM |
+| `used_ram_mb` | Used RAM |
+| `available_ram_mb` | Available RAM |
+| `ram_usage_percent` | RAM utilization percentage |
+| `total_swap_mb` | Total swap memory |
+| `used_swap_mb` | Used swap memory |
+| `free_swap_mb` | Free swap memory |
+| `swap_usage_percent` | Swap utilization percentage |
+| `status` | Overall memory health status |
+
+**Configuration:**
+
+Customize monitoring behavior by modifying these variables:
+
+```bash
+INTERVAL=3
+RAM_THRESHOLD=80
+SWAP_THRESHOLD=70
+
+LOG_FILE="memory_monitor_$(date +%Y%m%d).log"
+```
+
+| Variable | Default | Purpose |
+|---|---:|---|
+| `INTERVAL` | 3 seconds | Delay between monitoring cycles |
+| `RAM_THRESHOLD` | 80% | RAM critical alert threshold |
+| `SWAP_THRESHOLD` | 70% | Swap critical alert threshold |
+| `LOG_FILE` | Daily log | Stores memory monitoring records |
+
+**Requirements:**
+
+- Linux operating system
+- Bash shell
+- `free` (provided by `procps` on Debian/Ubuntu)
+- `awk`
+- `date`
+- Access to `/proc/meminfo`
+
+**Note:** Root privileges are not normally required for memory monitoring.
+
+
+### 5. Disk Monitoring (`disk_monitor.sh`)
+
+Continuously monitors Linux filesystem storage utilization and inode consumption, providing real-time disk health reports with configurable threshold-based alerts.
+
+**Features:**
+
+- **Filesystem Detection:** Identify mounted filesystems.
+- **Total Disk Space:** Display total storage capacity.
+- **Used Disk Space:** Monitor consumed storage.
+- **Available Disk Space:** Display remaining storage.
+- **Disk Utilization:** Calculate filesystem usage percentage.
+- **Inode Monitoring:** Monitor inode consumption for each mounted filesystem.
+- **Threshold Alerts:** Generate critical alerts when disk or inode utilization reaches configured limits.
+- **Filesystem Health:** Determine the overall health status of each filesystem.
+- **CSV Logging:** Save timestamped disk statistics for historical monitoring.
+- **Continuous Monitoring:** Automatically scan filesystems at configurable intervals.
+- **Filesystem Filtering:** Exclude temporary filesystems such as `tmpfs` and `devtmpfs`.
+
+**Execution:**
+
+1. Navigate to the script directory:
+
+```bash
+cd linux-scripts
+```
+
+2. Give execution permission:
+
+```bash
+chmod +x disk_monitor.sh
+```
+
+3. Execute the script:
+
+```bash
+./disk_monitor.sh
+```
+
+**Alternative execution using Bash:**
+
+```bash
+bash disk_monitor.sh
+```
+
+**Stop Monitoring:**
+
+Press `Ctrl + C` to stop the monitoring process.
+
+**Example Output:**
+
+```text
+==========================================
+          DISK MONITORING
+==========================================
+Hostname        : linux-server
+Interval        : 10s
+Disk Threshold  : 80%
+Inode Threshold : 80%
+Log File        : disk_monitor_20261201.log
+Press Ctrl+C to stop.
+==========================================
+
+==========================================
+DISK HEALTH REPORT - 2026-12-01 22:15:00
+==========================================
+
+Filesystem    : /dev/sda1
+Mount Point   : /
+Total Space   : 100G
+Used Space    : 45G
+Available     : 55G
+Disk Usage    : 45%
+Inode Usage   : 32%
+Status        : HEALTHY
+
+==========================================
+Next scan in 10 seconds...
+==========================================
+```
+
+*Output values are illustrative.*
+
+**Generated CSV Log File:**
+
+The script automatically creates a daily log file in the current working directory.
+
+Example:
+
+```text
+disk_monitor_20261201.log
+```
+
+CSV structure:
+
+| Column | Description |
+|---|---|
+| `timestamp` | Date and time of monitoring |
+| `filesystem` | Filesystem device or source |
+| `mount_point` | Filesystem mount location |
+| `total` | Total storage capacity |
+| `used` | Consumed storage |
+| `available` | Remaining storage |
+| `disk_usage` | Disk utilization percentage |
+| `inode_usage` | Inode utilization percentage |
+| `status` | Overall filesystem health status |
+
+**Configuration:**
+
+Customize monitoring behavior by modifying these variables:
+
+```bash
+INTERVAL=10
+DISK_THRESHOLD=80
+INODE_THRESHOLD=80
+
+LOG_FILE="disk_monitor_$(date +%Y%m%d).log"
+```
+
+| Variable | Default | Purpose |
+|---|---:|---|
+| `INTERVAL` | 10 seconds | Delay between filesystem scans |
+| `DISK_THRESHOLD` | 80% | Disk utilization alert threshold |
+| `INODE_THRESHOLD` | 80% | Inode utilization alert threshold |
+| `LOG_FILE` | Daily log | Stores disk monitoring records |
+
+**Requirements:**
+
+- Linux operating system
+- Bash shell
+- `df` (provided by GNU coreutils)
+- `awk`
+- `date`
+- Access to mounted filesystem information
+
+**Note:** Root privileges are not normally required for monitoring mounted filesystems.
+
+
+### 6. Process Monitoring (`process_monitor.sh`)
+
+Continuously monitors running Linux processes, tracks CPU and memory consumption, identifies resource-intensive processes, and detects zombie processes.
+
+**Features:**
+
+- **Process Statistics:** Display total number of system processes.
+- **Running Processes:** Count actively running processes.
+- **Sleeping Processes:** Identify sleeping processes.
+- **Blocked Processes:** Detect processes waiting for I/O operations.
+- **Zombie Processes:** Identify zombie processes and display their PID and parent PID.
+- **Stopped Processes:** Count stopped processes.
+- **Top CPU Processes:** Display the top resource-consuming processes based on CPU utilization.
+- **Top Memory Processes:** Display processes consuming the most RAM.
+- **Resource Alerts:** Generate alerts when individual process CPU or memory utilization reaches configured thresholds.
+- **Process Details:** Display PID, PPID, username, process state, CPU usage, memory usage, and command.
+- **Logging:** Save details of processes exceeding configured resource thresholds.
+- **Continuous Monitoring:** Automatically refresh process statistics at configurable intervals.
+
+**Execution:**
+
+1. Navigate to the script directory:
+
+```bash
+cd linux-scripts
+```
+
+2. Give execution permission:
+
+```bash
+chmod +x process_monitor.sh
+```
+
+3. Execute the script:
+
+```bash
+./process_monitor.sh
+```
+
+**Alternative execution using Bash:**
+
+```bash
+bash process_monitor.sh
+```
+
+**Stop Monitoring:**
+
+Press `Ctrl + C` to stop the monitoring process.
+
+**Example Output:**
+
+```text
+==========================================
+        PROCESS MONITORING
+==========================================
+Hostname       : linux-server
+Total Processes: 145
+Interval       : 5s
+Top Processes  : 10
+CPU Threshold  : 80%
+Memory Threshold: 80%
+Log File       : process_monitor_20261201.log
+Press Ctrl+C to stop.
+==========================================
+
+==========================================
+PROCESS REPORT - 2026-12-01 22:15:00
+==========================================
+
+[PROCESS STATISTICS]
+Total Processes   : 145
+Running Processes : 3
+Sleeping Processes: 135
+Blocked Processes : 2
+Zombie Processes  : 0
+Stopped Processes : 5
+
+[TOP CPU PROCESSES]
+PID   PPID  USER  STAT  %CPU  %MEM  COMMAND
+1250  1000  root  S     45.2  12.5  python
+...
+
+[TOP MEMORY PROCESSES]
+PID   PPID  USER  STAT  %CPU  %MEM  COMMAND
+1250  1000  root  S     45.2  12.5  python
+...
+
+[RESOURCE ALERTS]
+No high resource-consuming processes.
+
+[ZOMBIE PROCESSES]
+No zombie processes found.
+
+[TOTAL PROCESS COUNT]
+145
+
+==========================================
+Next scan in 5 seconds...
+==========================================
+```
+
+*Output values are illustrative.*
+
+**Generated Log File:**
+
+The script automatically creates a daily log file in the current working directory.
+
+Example:
+
+```text
+process_monitor_20261201.log
+```
+
+CSV structure:
+
+| Column | Description |
+|---|---|
+| `timestamp` | Date and time of detection |
+| `pid` | Process ID |
+| `ppid` | Parent process ID |
+| `user` | Process owner |
+| `state` | Current process state |
+| `cpu_percent` | CPU utilization percentage |
+| `memory_percent` | Memory utilization percentage |
+| `command` | Process command name |
+| `status` | Resource health status |
+
+**Configuration:**
+
+Customize monitoring behavior by modifying these variables:
+
+```bash
+INTERVAL=5
+TOP_PROCESSES=10
+CPU_THRESHOLD=80
+MEM_THRESHOLD=80
+
+LOG_FILE="process_monitor_$(date +%Y%m%d).log"
+```
+
+| Variable | Default | Purpose |
+|---|---:|---|
+| `INTERVAL` | 5 seconds | Delay between monitoring cycles |
+| `TOP_PROCESSES` | 10 | Number of top processes to display |
+| `CPU_THRESHOLD` | 80% | Per-process CPU alert threshold |
+| `MEM_THRESHOLD` | 80% | Per-process memory alert threshold |
+| `LOG_FILE` | Daily log | Stores high-resource process records |
+
+**Requirements:**
+
+- Linux operating system
+- Bash shell
+- `ps` (provided by `procps` on Debian/Ubuntu)
+- `awk`
+- `date`
+- `head`
+- `wc`
+
+**Note:** Root privileges are not normally required. However, processes belonging to other users may have limited visibility depending on system permissions.
