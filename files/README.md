@@ -4,8 +4,6 @@ A collection of essential Bash utility scripts for Linux file management, storag
 
 ## Table of Contents
 
-- [Overview](#overview)
-- [Usage](#usage)
 - [1. Find Large Files (`find_large_files.sh`)](#find-large-files)
 - [2. Directory Cleanup (`directory_cleanup.sh`)](#directory-cleanup)
 - [3. File Backup (`file_backup.sh`)](#file-backup)
@@ -61,7 +59,7 @@ chmod +x find_large_files.sh
 3. Execute the script with default configuration:
 
 ```bash
-./find_large_files.sh
+bash ./find_large_files.sh
 ```
 
 **Execution with Custom Arguments:**
@@ -77,7 +75,7 @@ The script accepts three optional command-line arguments:
 **Syntax:**
 
 ```bash
-./find_large_files.sh [SEARCH_DIR] [MIN_SIZE] [TOP_LIMIT]
+bash ./find_large_files.sh [SEARCH_DIR] [MIN_SIZE] [TOP_LIMIT]
 ```
 
 **Examples:**
@@ -85,25 +83,25 @@ The script accepts three optional command-line arguments:
 1. Search the entire filesystem for files larger than 100 MB:
 
 ```bash
-./find_large_files.sh
+bash ./find_large_files.sh
 ```
 
 2. Search `/var/log` for files larger than 50 MB:
 
 ```bash
-./find_large_files.sh /var/log 50M
+bash ./find_large_files.sh /var/log 50M
 ```
 
 3. Search `/home` for files larger than 200 MB and display the top 10 results:
 
 ```bash
-./find_large_files.sh /home 200M 10
+bash ./find_large_files.sh /home 200M 10
 ```
 
 4. Search the current directory for files larger than 500 MB and display the top 5 results:
 
 ```bash
-./find_large_files.sh . 500M 5
+bash ./find_large_files.sh . 500M 5
 ```
 
 **Alternative Execution Using Bash:**
@@ -182,7 +180,7 @@ chmod +x directory_cleanup.sh
 3. Execute the script with default configuration:
 
 ```bash
-./directory_cleanup.sh
+bash ./directory_cleanup.sh
 ```
 
 **Execution with Custom Arguments:**
@@ -198,7 +196,7 @@ The script accepts three optional command-line arguments:
 **Syntax:**
 
 ```bash
-./directory_cleanup.sh [TARGET_DIR] [DAYS_OLD] [MODE]
+bash ./directory_cleanup.sh [TARGET_DIR] [DAYS_OLD] [MODE]
 ```
 
 **Examples:**
@@ -206,31 +204,31 @@ The script accepts three optional command-line arguments:
 1. Identify directories older than 7 days inside `/tmp` (default configuration):
 
 ```bash
-./directory_cleanup.sh
+bash ./directory_cleanup.sh
 ```
 
 2. Identify directories older than 15 days inside `/var/tmp`:
 
 ```bash
-./directory_cleanup.sh /var/tmp 15
+bash ./directory_cleanup.sh /var/tmp 15
 ```
 
 3. Preview directories older than 30 days inside `/tmp`:
 
 ```bash
-./directory_cleanup.sh /tmp 30 --dry-run
+bash ./directory_cleanup.sh /tmp 30 --dry-run
 ```
 
 4. Delete directories older than 10 days inside `/var/tmp` after confirmation:
 
 ```bash
-./directory_cleanup.sh /var/tmp 10 --execute
+bash ./directory_cleanup.sh /var/tmp 10 --execute
 ```
 
 5. Clean directories older than 5 days inside a custom directory:
 
 ```bash
-./directory_cleanup.sh /home/user/cache 5 --execute
+bash ./directory_cleanup.sh /home/user/cache 5 --execute
 ```
 
 **Alternative Execution Using Bash:**
@@ -328,6 +326,197 @@ Example log entries:
 - Cleanup logs are stored under `$HOME/logs/`.
 - Directories that cannot be accessed are silently skipped.
 - The expected output is illustrative. Actual results depend on your filesystem.
+
+<a id="file-backup"></a>
+
+### 3. File Backup (`file_backup.sh`)
+
+Creates compressed backups of files and directories using TAR and GZIP. Verifies backup archive integrity and automatically manages old backups based on a configurable retention policy.
+
+**Features:**
+- Back up individual files or entire directories.
+- Create compressed `.tar.gz` backup archives.
+- Generate timestamp-based backup filenames.
+- Specify a custom backup destination.
+- Verify archive integrity after backup creation.
+- Automatically remove older backups based on retention count.
+- Maintain backup activity logs.
+- Display backup file location and size.
+- Use temporary files during backup creation to avoid exposing incomplete archives.
+
+**Execution:**
+
+1. Navigate to the directory containing the script:
+
+```bash
+cd linux-scripts
+```
+
+2. Give execution permission:
+
+```bash
+chmod +x file_backup.sh
+```
+
+3. Execute the script by providing a source path:
+
+```bash
+./file_backup.sh /home/user/documents
+```
+
+**Execution with Custom Arguments:**
+
+The script accepts three command-line arguments:
+
+| Argument | Description | Default Value |
+|---|---|---|
+| `$1` | Source file or directory to back up | Required |
+| `$2` | Backup destination directory | `$HOME/backups` |
+| `$3` | Number of backups to retain | `5` |
+
+**Syntax:**
+
+```bash
+./file_backup.sh SOURCE_PATH [BACKUP_DIR] [RETENTION_COUNT]
+```
+
+**Examples:**
+
+1. Back up a directory using default settings:
+
+```bash
+./file_backup.sh /home/user/documents
+```
+
+2. Back up a specific file:
+
+```bash
+./file_backup.sh /home/user/config.json
+```
+
+3. Back up a directory to a custom destination:
+
+```bash
+./file_backup.sh /var/www/html /mnt/backups
+```
+
+4. Back up a directory and retain only the latest 3 backups:
+
+```bash
+./file_backup.sh /home/user/projects /mnt/backups 3
+```
+
+5. Back up system configuration files:
+
+```bash
+sudo ./file_backup.sh /etc /mnt/backups 5
+```
+
+**Alternative Execution Using Bash:**
+
+```bash
+bash file_backup.sh /home/user/documents /home/user/backups 5
+```
+
+**Expected Output:**
+
+```text
+====================================
+          FILE BACKUP
+====================================
+
+Source      : /home/user/documents
+Backup Dir  : /home/user/backups
+Retention   : 5 backups
+
+Backup successful!
+Backup File : /home/user/backups/documents_20261202_103015.tar.gz
+Backup Size : 25M
+
+Applying retention policy...
+Removed: /home/user/backups/documents_20261120_103015.tar.gz
+
+Backup process completed.
+```
+
+**Backup Naming Convention:**
+
+Backup files are generated using the following naming format:
+
+```text
+SOURCE_NAME_YYYYMMDD_HHMMSS.tar.gz
+```
+
+Example:
+
+```text
+documents_20261202_103015.tar.gz
+```
+
+**Backup Retention Policy:**
+
+The script automatically maintains the specified number of backups for each source name.
+
+For example, if the retention count is set to `3`:
+
+```text
+Before Cleanup:
+
+documents_20261128_100000.tar.gz
+documents_20261129_100000.tar.gz
+documents_20261130_100000.tar.gz
+documents_20261201_100000.tar.gz
+documents_20261202_100000.tar.gz
+
+After Cleanup:
+
+documents_20261130_100000.tar.gz
+documents_20261201_100000.tar.gz
+documents_20261202_100000.tar.gz
+```
+
+The oldest backups are removed first.
+
+**Logging:**
+
+Backup activities are recorded in:
+
+```bash
+$HOME/logs/file_backup.log
+```
+
+Example log entries:
+
+```text
+[2026-12-02 10:30:15] BACKUP STARTED: /home/user/documents
+[2026-12-02 10:30:20] SUCCESS: /home/user/backups/documents_20261202_103015.tar.gz (25M)
+[2026-12-02 10:30:20] OLD BACKUP REMOVED: /home/user/backups/documents_20261120_103015.tar.gz
+[2026-12-02 10:30:20] BACKUP COMPLETED: /home/user/backups/documents_20261202_103015.tar.gz
+```
+
+**Requirements:**
+- Linux operating system
+- Bash 4.0 or later
+- `tar` utility
+- `gzip` utility
+- `realpath` utility
+- `du` utility
+- `cut` utility
+- `sort` utility
+- Read permissions for the source path
+- Write permissions for the backup destination and log directory
+
+**Important Notes:**
+- The source path is mandatory.
+- Both files and directories are supported.
+- Backup archives are compressed using GZIP.
+- The script verifies archive integrity before marking a backup as successful.
+- The backup directory cannot be inside the source directory when backing up a directory.
+- Retention is applied separately to backups sharing the same source name.
+- Older backups are permanently deleted when the retention limit is exceeded.
+- Use `sudo` when backing up restricted system files.
+- Keep backup files on a separate disk or remote storage for better disaster recovery.
+- The expected output is illustrative. Actual values depend on your system.
 
 ## General Notes
 
