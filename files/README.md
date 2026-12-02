@@ -798,7 +798,7 @@ chmod +x log_rotation.sh
 3. Execute the script with the required argument:
 
 ```bash
-./log_rotation.sh /var/log
+bash ./log_rotation.sh /var/log
 ```
 
 **Execution with Custom Arguments:**
@@ -815,7 +815,7 @@ The script accepts four command-line arguments:
 **Syntax:**
 
 ```bash
-./log_rotation.sh LOG_DIR [MAX_SIZE] [RETENTION_COUNT] [MODE]
+bash ./log_rotation.sh LOG_DIR [MAX_SIZE] [RETENTION_COUNT] [MODE]
 ```
 
 **Examples:**
@@ -823,37 +823,37 @@ The script accepts four command-line arguments:
 1. Identify log files larger than 100 MB:
 
 ```bash
-./log_rotation.sh /var/log
+bash ./log_rotation.sh /var/log
 ```
 
 2. Identify log files larger than 50 MB:
 
 ```bash
-./log_rotation.sh /var/log 50M
+bash ./log_rotation.sh /var/log 50M
 ```
 
 3. Preview rotation of log files larger than 200 MB:
 
 ```bash
-./log_rotation.sh /var/log 200M 7 --dry-run
+bash ./log_rotation.sh /var/log 200M 7 --dry-run
 ```
 
 4. Rotate log files larger than 100 MB and retain the latest 5 archives:
 
 ```bash
-./log_rotation.sh /var/log 100M 5 --execute
+bash ./log_rotation.sh /var/log 100M 5 --execute
 ```
 
 5. Rotate application logs larger than 500 MB:
 
 ```bash
-./log_rotation.sh /home/user/application/logs 500M 10 --execute
+bash ./log_rotation.sh /home/user/application/logs 500M 10 --execute
 ```
 
 6. Rotate log files larger than 1 GB and retain 3 archives:
 
 ```bash
-./log_rotation.sh /var/log 1G 3 --execute
+bash ./log_rotation.sh /var/log 1G 3 --execute
 ```
 
 **Alternative Execution Using Bash:**
@@ -1019,6 +1019,245 @@ Example log entries:
 - Archived logs are compressed using GZIP.
 - Retention is applied across all matching archived `.log` files in the archive directory, not separately for each original log.
 - Use `sudo` when rotating system logs that require elevated permissions.
+- The expected output is illustrative. Actual results depend on your filesystem.
+
+<a id="disk-cleanup"></a>
+
+### 6. Disk Cleanup (`disk_cleanup.sh`)
+
+Identifies and removes unnecessary files from a specified directory to reclaim disk space. Searches for old temporary files, backup files, and compressed archives based on their last modification time.
+
+**Features:**
+- Scan a specified directory recursively.
+- Identify old temporary files (`.tmp`, `.temp`).
+- Identify old backup files (`.bak`).
+- Identify old compressed files (`.gz`, `.zip`).
+- Configure the minimum file age in days.
+- Preview cleanup candidates using dry-run mode.
+- Require explicit confirmation before deleting files.
+- Remove duplicate file paths from cleanup candidates.
+- Calculate total reclaimed disk space.
+- Display disk usage before and after cleanup.
+- Maintain cleanup activity logs.
+- Prevent cleanup of the root directory.
+
+**Execution:**
+
+1. Navigate to the directory containing the script:
+
+```bash
+cd linux-scripts
+```
+
+2. Give execution permission:
+
+```bash
+chmod +x disk_cleanup.sh
+```
+
+3. Execute the script with default configuration:
+
+```bash
+bash ./disk_cleanup.sh
+```
+
+**Execution with Custom Arguments:**
+
+The script accepts three optional command-line arguments:
+
+| Argument | Description | Default Value |
+|---|---|---|
+| `$1` | Target directory to scan | `/tmp` |
+| `$2` | Minimum age of files in days | `7` |
+| `$3` | Cleanup mode (`--dry-run` or `--execute`) | `--dry-run` |
+
+**Syntax:**
+
+```bash
+bash ./disk_cleanup.sh [TARGET_DIR] [DAYS_OLD] [MODE]
+```
+
+**Examples:**
+
+1. Scan `/tmp` for unnecessary files older than 7 days:
+
+```bash
+bash ./disk_cleanup.sh
+```
+
+2. Scan `/var/tmp` for files older than 15 days:
+
+```bash
+bash ./disk_cleanup.sh /var/tmp 15
+```
+
+3. Preview cleanup candidates older than 30 days:
+
+```bash
+bash ./disk_cleanup.sh /tmp 30 --dry-run
+```
+
+4. Delete unnecessary files older than 7 days:
+
+```bash
+bash ./disk_cleanup.sh /tmp 7 --execute
+```
+
+5. Clean old temporary and compressed files from a custom directory:
+
+```bash
+bash ./disk_cleanup.sh /home/user/cache 10 --execute
+```
+
+6. Clean old files from application logs:
+
+```bash
+bash ./disk_cleanup.sh /var/log 30 --execute
+```
+
+**Alternative Execution Using Bash:**
+
+```bash
+bash disk_cleanup.sh /tmp 15 --dry-run
+```
+
+**Cleanup Modes:**
+
+| Mode | Description |
+|---|---|
+| `--dry-run` | Identifies and displays unnecessary files without deleting anything. |
+| `--execute` | Requests confirmation and deletes the identified files. |
+
+**File Types Considered for Cleanup:**
+
+| File Extension | Description |
+|---|---|
+| `.tmp` | Temporary files |
+| `.temp` | Temporary files |
+| `.bak` | Backup files |
+| `.gz` | GZIP-compressed files |
+| `.zip` | ZIP archives |
+
+**Expected Output (Dry-Run Mode):**
+
+```text
+====================================
+           DISK CLEANUP
+====================================
+
+Target Directory : /tmp
+Older Than       : 7 days
+Mode             : --dry-run
+
+Disk usage before cleanup:
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1        50G   32G   18G  65% /
+
+Files identified for cleanup:
+/tmp/old_cache.tmp
+/tmp/application.bak
+/tmp/old_logs.gz
+/tmp/archive.zip
+
+Total files: 4
+
+Dry-run enabled. No files deleted.
+```
+
+**Expected Output (Execute Mode):**
+
+```text
+====================================
+           DISK CLEANUP
+====================================
+
+Target Directory : /tmp
+Older Than       : 7 days
+Mode             : --execute
+
+Disk usage before cleanup:
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1        50G   32G   18G  65% /
+
+Files identified for cleanup:
+/tmp/old_cache.tmp
+/tmp/application.bak
+/tmp/old_logs.gz
+
+Total files: 3
+
+Are you sure you want to delete these files? (yes/no): yes
+
+Deleted: /tmp/old_cache.tmp
+Deleted: /tmp/application.bak
+Deleted: /tmp/old_logs.gz
+
+Cleanup completed.
+Space reclaimed: 250MB
+
+Disk usage after cleanup:
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1        50G   31G   19G  64% /
+```
+
+**Disk Usage Monitoring:**
+
+The script uses the `df` utility to display filesystem usage before and after cleanup.
+
+You can also manually check disk usage:
+
+```bash
+df -h
+```
+
+Check directory storage consumption:
+
+```bash
+du -sh /var/log
+```
+
+**Logging:**
+
+Cleanup activities are recorded in:
+
+```bash
+$HOME/logs/disk_cleanup.log
+```
+
+Example log entries:
+
+```text
+[2026-12-02 10:30:15] DELETED: /tmp/old_cache.tmp (104857600 bytes)
+[2026-12-02 10:30:16] DELETED: /tmp/application.bak (52428800 bytes)
+[2026-12-02 10:30:17] CLEANUP COMPLETED: /tmp
+[2026-12-02 10:30:17] TOTAL SPACE RECLAIMED: 157286400 bytes
+```
+
+**Requirements:**
+- Linux operating system
+- Bash 4.0 or later
+- `find` utility
+- `du` utility
+- `df` utility
+- `realpath` utility
+- `stat` utility
+- `numfmt` utility (GNU Coreutils)
+- `rm` utility
+- `date` utility
+- Write permissions for the target directory and log directory
+
+**Important Notes:**
+- The default target directory is `/tmp`.
+- The default cleanup age is 7 days.
+- Only regular files matching the specified extensions are considered.
+- File selection is based on modification time using `find -mtime`.
+- Dry-run mode does not delete or modify files.
+- The script requires explicit confirmation before deletion.
+- The root directory (`/`) is explicitly excluded as a cleanup target.
+- The script does not delete directories.
+- Space reclamation is calculated using the original file sizes.
+- Use `sudo` when accessing restricted directories.
+- Review cleanup candidates carefully before executing the deletion operation.
 - The expected output is illustrative. Actual results depend on your filesystem.
 
 ## General Notes
