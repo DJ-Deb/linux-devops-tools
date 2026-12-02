@@ -1014,28 +1014,28 @@ chmod +x user_management.sh
 Run the script using:
 
 ```bash
-sudo ./user_management.sh <operation> <username> [additional_argument]
+bash ./user_management.sh <operation> <username> [additional_argument]
 ```
 
 ### Available Commands
 
 | Command | Description | Example |
 |---|---|---|
-| `create` | Create a new user | `sudo ./user_management.sh create john` |
-| `modify` | Change user's login shell | `sudo ./user_management.sh modify john /bin/zsh` |
-| `delete` | Delete a user and home directory | `sudo ./user_management.sh delete john` |
-| `add-group` | Add user to a group | `sudo ./user_management.sh add-group john developers` |
-| `lock` | Lock a user account | `sudo ./user_management.sh lock john` |
-| `unlock` | Unlock a user account | `sudo ./user_management.sh unlock john` |
-| `info` | Display user information | `sudo ./user_management.sh info john` |
-| `list` | List regular system users | `sudo ./user_management.sh list` |
+| `create` | Create a new user | `bash ./user_management.sh create john` |
+| `modify` | Change user's login shell | `bash ./user_management.sh modify john /bin/zsh` |
+| `delete` | Delete a user and home directory | `bash ./user_management.sh delete john` |
+| `add-group` | Add user to a group | `bash ./user_management.sh add-group john developers` |
+| `lock` | Lock a user account | `bash ./user_management.sh lock john` |
+| `unlock` | Unlock a user account | `bash ./user_management.sh unlock john` |
+| `info` | Display user information | `bash ./user_management.sh info john` |
+| `list` | List regular system users | `bash ./user_management.sh list` |
 
 ### Sample Output
 
 **1. Creating a User**
 
 ```text
-$ sudo ./user_management.sh create john
+$ bash ./user_management.sh create john
 
 User created: john
 New password:
@@ -1046,7 +1046,7 @@ passwd: password updated successfully
 **2. Modifying a User**
 
 ```text
-$ sudo ./user_management.sh modify john /bin/zsh
+$ bash ./user_management.sh modify john /bin/zsh
 
 Shell updated for john
 ```
@@ -1054,7 +1054,7 @@ Shell updated for john
 **3. Adding a User to a Group**
 
 ```text
-$ sudo ./user_management.sh add-group john developers
+$ bash ./user_management.sh add-group john developers
 
 john added to developers
 ```
@@ -1062,7 +1062,7 @@ john added to developers
 **4. Locking a User**
 
 ```text
-$ sudo ./user_management.sh lock john
+$ bash ./user_management.sh lock john
 
 User locked: john
 ```
@@ -1070,7 +1070,7 @@ User locked: john
 **5. Displaying User Information**
 
 ```text
-$ sudo ./user_management.sh info john
+$ bash ./user_management.sh info john
 
 ==========================================
 USER INFORMATION
@@ -1084,7 +1084,7 @@ john : john developers
 **6. Listing Users**
 
 ```text
-$ sudo ./user_management.sh list
+$ bash ./user_management.sh list
 
 ==========================================
 SYSTEM USERS
@@ -1097,7 +1097,7 @@ admin                UID: 1002     HOME: /home/admin
 **7. Deleting a User**
 
 ```text
-$ sudo ./user_management.sh delete john
+$ bash ./user_management.sh delete john
 
 WARNING: This will delete user john.
 Are you sure? (yes/no): yes
@@ -1178,28 +1178,28 @@ chmod +x service_management.sh
 Run the script using:
 
 ```bash
-sudo ./service_management.sh <operation> <service_name>
+bash ./service_management.sh <operation> <service_name>
 ```
 
 ### Available Commands
 
 | Command | Description | Example |
 |---|---|---|
-| `start` | Start a service | `sudo ./service_management.sh start nginx` |
-| `stop` | Stop a service | `sudo ./service_management.sh stop nginx` |
-| `restart` | Restart a service | `sudo ./service_management.sh restart nginx` |
-| `reload` | Reload service configuration | `sudo ./service_management.sh reload nginx` |
-| `enable` | Enable service at boot | `sudo ./service_management.sh enable nginx` |
-| `disable` | Disable service at boot | `sudo ./service_management.sh disable nginx` |
-| `status` | Display service status | `sudo ./service_management.sh status nginx` |
-| `list` | List currently running services | `sudo ./service_management.sh list` |
+| `start` | Start a service | `bash ./service_management.sh start nginx` |
+| `stop` | Stop a service | `bash ./service_management.sh stop nginx` |
+| `restart` | Restart a service | `bash ./service_management.sh restart nginx` |
+| `reload` | Reload service configuration | `bash ./service_management.sh reload nginx` |
+| `enable` | Enable service at boot | `bash ./service_management.sh enable nginx` |
+| `disable` | Disable service at boot | `bash ./service_management.sh disable nginx` |
+| `status` | Display service status | `bash ./service_management.sh status nginx` |
+| `list` | List currently running services | `bash ./service_management.sh list` |
 
 ### Sample Output
 
 **1. Starting a Service**
 
 ```text
-$ sudo ./service_management.sh start nginx
+$ bash ./service_management.sh start nginx
 
 Service started: nginx
 ```
@@ -1207,7 +1207,7 @@ Service started: nginx
 **2. Stopping a Service**
 
 ```text
-$ sudo ./service_management.sh stop nginx
+$ bash ./service_management.sh stop nginx
 
 Stopping service: nginx
 Service stopped: nginx
@@ -1216,7 +1216,7 @@ Service stopped: nginx
 **3. Restarting a Service**
 
 ```text
-$ sudo ./service_management.sh restart nginx
+$ bash ./service_management.sh restart nginx
 
 Service restarted: nginx
 ```
@@ -1224,7 +1224,7 @@ Service restarted: nginx
 **4. Reloading a Service**
 
 ```text
-$ sudo ./service_management.sh reload nginx
+$ bash ./service_management.sh reload nginx
 
 Service configuration reloaded: nginx
 ```
@@ -1232,7 +1232,7 @@ Service configuration reloaded: nginx
 **5. Enabling a Service**
 
 ```text
-$ sudo ./service_management.sh enable nginx
+$ bash ./service_management.sh enable nginx
 
 Service enabled at boot: nginx
 ```
@@ -1240,7 +1240,7 @@ Service enabled at boot: nginx
 **6. Displaying Service Status**
 
 ```text
-$ sudo ./service_management.sh status nginx
+$ bash ./service_management.sh status nginx
 
 ● nginx.service - A high performance web server
      Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled)
@@ -1250,7 +1250,7 @@ $ sudo ./service_management.sh status nginx
 **7. Listing Running Services**
 
 ```text
-$ sudo ./service_management.sh list
+$ bash ./service_management.sh list
 
 UNIT             LOAD   ACTIVE SUB     DESCRIPTION
 nginx.service    loaded active running A high performance web server
@@ -1261,7 +1261,7 @@ cron.service     loaded active running Regular background program processing dae
 **8. Handling Invalid Services**
 
 ```text
-$ sudo ./service_management.sh start invalid-service
+$ bash ./service_management.sh start invalid-service
 
 Service unit not found: invalid-service
 ```
