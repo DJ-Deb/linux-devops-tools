@@ -4,14 +4,14 @@ A collection of essential Bash utility scripts for Linux file management, storag
 
 ## Table of Contents
 
-- [1. Find Large Files (`find_large_files.sh`)](#find-large-files)
-- [2. Directory Cleanup (`directory_cleanup.sh`)](#directory-cleanup)
-- [3. File Backup (`file_backup.sh`)](#file-backup)
-- [4. Archive Files (`archive_files.sh`)](#archive-files)
-- [5. Log Rotation (`log_rotation.sh`)](#log-rotation)
-- [6. Disk Cleanup (`disk_cleanup.sh`)](#disk-cleanup)
-- [7. File Permissions (`file_permissions.sh`)](#file-permissions)
-- [8. File Search (`file_search.sh`)](#file-search)
+- [Find Large Files (`find_large_files.sh`)](#find-large-files)
+- [Directory Cleanup (`directory_cleanup.sh`)](#directory-cleanup)
+- [File Backup (`file_backup.sh`)](#file-backup)
+- [Archive Files (`archive_files.sh`)](#archive-files)
+- [Log Rotation (`log_rotation.sh`)](#log-rotation)
+- [Disk Cleanup (`disk_cleanup.sh`)](#disk-cleanup)
+- [File Permissions (`file_permissions.sh`)](#file-permissions)
+- [File Search (`file_search.sh`)](#file-search)
 
 ---
 
@@ -361,7 +361,7 @@ chmod +x file_backup.sh
 3. Execute the script by providing a source path:
 
 ```bash
-./file_backup.sh /home/user/documents
+bash ./file_backup.sh /home/user/documents
 ```
 
 **Execution with Custom Arguments:**
@@ -377,7 +377,7 @@ The script accepts three command-line arguments:
 **Syntax:**
 
 ```bash
-./file_backup.sh SOURCE_PATH [BACKUP_DIR] [RETENTION_COUNT]
+bash ./file_backup.sh SOURCE_PATH [BACKUP_DIR] [RETENTION_COUNT]
 ```
 
 **Examples:**
@@ -385,31 +385,31 @@ The script accepts three command-line arguments:
 1. Back up a directory using default settings:
 
 ```bash
-./file_backup.sh /home/user/documents
+bash ./file_backup.sh /home/user/documents
 ```
 
 2. Back up a specific file:
 
 ```bash
-./file_backup.sh /home/user/config.json
+bash ./file_backup.sh /home/user/config.json
 ```
 
 3. Back up a directory to a custom destination:
 
 ```bash
-./file_backup.sh /var/www/html /mnt/backups
+bash ./file_backup.sh /var/www/html /mnt/backups
 ```
 
 4. Back up a directory and retain only the latest 3 backups:
 
 ```bash
-./file_backup.sh /home/user/projects /mnt/backups 3
+bash ./file_backup.sh /home/user/projects /mnt/backups 3
 ```
 
 5. Back up system configuration files:
 
 ```bash
-sudo ./file_backup.sh /etc /mnt/backups 5
+bash ./file_backup.sh /etc /mnt/backups 5
 ```
 
 **Alternative Execution Using Bash:**
@@ -554,7 +554,7 @@ chmod +x archive_files.sh
 3. Execute the script with the required arguments:
 
 ```bash
-./archive_files.sh /var/log /home/user/archives
+bash ./archive_files.sh /var/log /home/user/archives
 ```
 
 **Execution with Custom Arguments:**
@@ -571,7 +571,7 @@ The script accepts four command-line arguments:
 **Syntax:**
 
 ```bash
-./archive_files.sh SOURCE_DIR ARCHIVE_DIR [DAYS_OLD] [MODE]
+bash ./archive_files.sh SOURCE_DIR ARCHIVE_DIR [DAYS_OLD] [MODE]
 ```
 
 **Examples:**
@@ -579,31 +579,31 @@ The script accepts four command-line arguments:
 1. Identify files older than 30 days inside `/var/log`:
 
 ```bash
-./archive_files.sh /var/log /home/user/archives
+bash ./archive_files.sh /var/log /home/user/archives
 ```
 
 2. Identify files older than 7 days:
 
 ```bash
-./archive_files.sh /var/log /home/user/archives 7
+bash ./archive_files.sh /var/log /home/user/archives 7
 ```
 
 3. Preview files older than 15 days:
 
 ```bash
-./archive_files.sh /var/log /mnt/backups 15 --dry-run
+bash ./archive_files.sh /var/log /mnt/backups 15 --dry-run
 ```
 
 4. Archive files older than 30 days:
 
 ```bash
-./archive_files.sh /var/log /mnt/backups 30 --execute
+bash ./archive_files.sh /var/log /mnt/backups 30 --execute
 ```
 
 5. Archive files older than 90 days from a custom directory:
 
 ```bash
-./archive_files.sh /home/user/application/logs /home/user/archives 90 --execute
+bash ./archive_files.sh /home/user/application/logs /home/user/archives 90 --execute
 ```
 
 **Alternative Execution Using Bash:**
@@ -760,6 +760,265 @@ Example log entries:
 - SHA-256 checksums are generated for subsequent integrity verification.
 - Use `sudo` when accessing restricted system directories.
 - Keep archives on separate storage for better disaster recovery.
+- The expected output is illustrative. Actual results depend on your filesystem.
+
+<a id="log-rotation"></a>
+
+### 5. Log Rotation (`log_rotation.sh`)
+
+Identifies large log files based on a configurable size threshold, creates compressed backups of their contents, and truncates the original log files after successful compression. Automatically manages archived logs using a configurable retention policy.
+
+**Features:**
+- Scan a specified directory recursively for `.log` files.
+- Identify log files exceeding a configurable size threshold.
+- Support human-readable size formats such as KB, MB, and GB.
+- Preview logs requiring rotation using dry-run mode.
+- Create timestamp-based log archives.
+- Compress archived logs using GZIP.
+- Truncate original log files after successful compression.
+- Automatically remove expired archives based on retention count.
+- Exclude the archive directory from subsequent rotation scans.
+- Maintain log rotation activity records.
+- Sort archived logs by modification time when applying retention.
+
+**Execution:**
+
+1. Navigate to the directory containing the script:
+
+```bash
+cd linux-scripts
+```
+
+2. Give execution permission:
+
+```bash
+chmod +x log_rotation.sh
+```
+
+3. Execute the script with the required argument:
+
+```bash
+./log_rotation.sh /var/log
+```
+
+**Execution with Custom Arguments:**
+
+The script accepts four command-line arguments:
+
+| Argument | Description | Default Value |
+|---|---|---|
+| `$1` | Directory containing log files | Required |
+| `$2` | Minimum log file size for rotation | `100M` |
+| `$3` | Maximum number of archived logs to retain | `7` |
+| `$4` | Rotation mode (`--dry-run` or `--execute`) | `--dry-run` |
+
+**Syntax:**
+
+```bash
+./log_rotation.sh LOG_DIR [MAX_SIZE] [RETENTION_COUNT] [MODE]
+```
+
+**Examples:**
+
+1. Identify log files larger than 100 MB:
+
+```bash
+./log_rotation.sh /var/log
+```
+
+2. Identify log files larger than 50 MB:
+
+```bash
+./log_rotation.sh /var/log 50M
+```
+
+3. Preview rotation of log files larger than 200 MB:
+
+```bash
+./log_rotation.sh /var/log 200M 7 --dry-run
+```
+
+4. Rotate log files larger than 100 MB and retain the latest 5 archives:
+
+```bash
+./log_rotation.sh /var/log 100M 5 --execute
+```
+
+5. Rotate application logs larger than 500 MB:
+
+```bash
+./log_rotation.sh /home/user/application/logs 500M 10 --execute
+```
+
+6. Rotate log files larger than 1 GB and retain 3 archives:
+
+```bash
+./log_rotation.sh /var/log 1G 3 --execute
+```
+
+**Alternative Execution Using Bash:**
+
+```bash
+bash log_rotation.sh /var/log 100M 7 --dry-run
+```
+
+**Rotation Modes:**
+
+| Mode | Description |
+|---|---|
+| `--dry-run` | Identifies and displays log files requiring rotation without modifying them. |
+| `--execute` | Requests confirmation, compresses eligible logs, and truncates original files after successful compression. |
+
+**Expected Output (Dry-Run Mode):**
+
+```text
+====================================
+          LOG ROTATION
+====================================
+
+Log Directory : /var/log
+Max Size      : 100M
+Retention     : 7
+Mode          : --dry-run
+
+Logs requiring rotation:
+/var/log/syslog (150M)
+/var/log/application.log (120M)
+/var/log/kern.log (110M)
+
+Dry-run enabled. No logs rotated.
+```
+
+**Expected Output (Execute Mode):**
+
+```text
+====================================
+          LOG ROTATION
+====================================
+
+Log Directory : /var/log
+Max Size      : 100M
+Retention     : 5
+Mode          : --execute
+
+Logs requiring rotation:
+/var/log/syslog (150M)
+/var/log/application.log (120M)
+
+Continue with log rotation? (yes/no): yes
+
+Rotating: /var/log/syslog
+Rotated successfully.
+
+Rotating: /var/log/application.log
+Rotated successfully.
+
+Applying retention policy...
+Removed: /var/log/archive/old_syslog_20261120_103015.log.gz
+
+Log rotation completed.
+```
+
+**Archive Directory Structure:**
+
+The script automatically creates an `archive` directory inside the specified log directory.
+
+Example:
+
+```text
+/var/log/
+│
+├── syslog
+├── kern.log
+├── application.log
+│
+└── archive/
+    ├── syslog_20261201_103015.log.gz
+    ├── application_20261201_103015.log.gz
+    └── kern_20261201_103015.log.gz
+```
+
+**Archive Naming Convention:**
+
+Archived logs follow this naming format:
+
+```text
+LOG_NAME_YYYYMMDD_HHMMSS.log.gz
+```
+
+Example:
+
+```text
+syslog_20261202_103015.log.gz
+```
+
+**Retention Policy:**
+
+The script automatically maintains the specified number of archived log files.
+
+For example, with a retention count of `3`:
+
+```text
+Before Cleanup:
+
+syslog_20261128_103015.log.gz
+syslog_20261129_103015.log.gz
+syslog_20261130_103015.log.gz
+syslog_20261201_103015.log.gz
+syslog_20261202_103015.log.gz
+
+After Cleanup:
+
+syslog_20261130_103015.log.gz
+syslog_20261201_103015.log.gz
+syslog_20261202_103015.log.gz
+```
+
+The oldest archives are removed first, based on modification time.
+
+**Logging:**
+
+Rotation activities are recorded in:
+
+```bash
+$HOME/logs/log_rotation.log
+```
+
+Example log entries:
+
+```text
+[2026-12-02 10:30:15] ROTATED: /var/log/syslog
+[2026-12-02 10:30:20] ROTATED: /var/log/application.log
+[2026-12-02 10:30:25] EXPIRED: /var/log/archive/old_syslog.log.gz
+[2026-12-02 10:30:25] ROTATION COMPLETED: /var/log
+```
+
+**Requirements:**
+- Linux operating system
+- Bash 4.0 or later
+- `find` utility
+- `stat` utility
+- `gzip` utility
+- `gunzip` utility
+- `numfmt` utility (GNU Coreutils)
+- `cp` utility
+- `rm` utility
+- `du` utility
+- `cut` utility
+- `sort` utility
+- `realpath` utility
+- `date` utility
+- Read and write permissions for the log directory and archive directory
+
+**Important Notes:**
+- Only regular files ending in `.log` are considered.
+- Files are selected based on their current size, not their modification age.
+- The default minimum size is 100 MB.
+- The archive directory is excluded from subsequent log scans.
+- Original logs are truncated only after successful compression.
+- Archived logs are compressed using GZIP.
+- Retention is applied across all matching archived `.log` files in the archive directory, not separately for each original log.
+- Use `sudo` when rotating system logs that require elevated permissions.
 - The expected output is illustrative. Actual results depend on your filesystem.
 
 ## General Notes
