@@ -518,6 +518,250 @@ Example log entries:
 - Keep backup files on a separate disk or remote storage for better disaster recovery.
 - The expected output is illustrative. Actual values depend on your system.
 
+<a id="archive-files"></a>
+
+### 4. Archive Files (`archive_files.sh`)
+
+Identifies files older than a specified number of days, compresses them into a TAR.GZ archive, and optionally removes the original files after verifying their contents against the archive.
+
+**Features:**
+- Identify files older than a specified number of days.
+- Search recursively inside a source directory.
+- Create compressed `.tar.gz` archives.
+- Specify a custom archive destination.
+- Preview files before archiving using dry-run mode.
+- Require explicit confirmation before archiving.
+- Verify archive integrity after creation.
+- Generate SHA-256 checksums for archive integrity verification.
+- Optionally delete original files after comparing their contents with archived copies.
+- Maintain archive activity logs.
+- Preserve original files by default unless deletion is explicitly confirmed.
+
+**Execution:**
+
+1. Navigate to the directory containing the script:
+
+```bash
+cd linux-scripts
+```
+
+2. Give execution permission:
+
+```bash
+chmod +x archive_files.sh
+```
+
+3. Execute the script with the required arguments:
+
+```bash
+./archive_files.sh /var/log /home/user/archives
+```
+
+**Execution with Custom Arguments:**
+
+The script accepts four command-line arguments:
+
+| Argument | Description | Default Value |
+|---|---|---|
+| `$1` | Source directory containing files to archive | Required |
+| `$2` | Destination directory for archives | Required |
+| `$3` | Minimum age of files in days | `30` |
+| `$4` | Archive mode (`--dry-run` or `--execute`) | `--dry-run` |
+
+**Syntax:**
+
+```bash
+./archive_files.sh SOURCE_DIR ARCHIVE_DIR [DAYS_OLD] [MODE]
+```
+
+**Examples:**
+
+1. Identify files older than 30 days inside `/var/log`:
+
+```bash
+./archive_files.sh /var/log /home/user/archives
+```
+
+2. Identify files older than 7 days:
+
+```bash
+./archive_files.sh /var/log /home/user/archives 7
+```
+
+3. Preview files older than 15 days:
+
+```bash
+./archive_files.sh /var/log /mnt/backups 15 --dry-run
+```
+
+4. Archive files older than 30 days:
+
+```bash
+./archive_files.sh /var/log /mnt/backups 30 --execute
+```
+
+5. Archive files older than 90 days from a custom directory:
+
+```bash
+./archive_files.sh /home/user/application/logs /home/user/archives 90 --execute
+```
+
+**Alternative Execution Using Bash:**
+
+```bash
+bash archive_files.sh /var/log /home/user/archives 30 --dry-run
+```
+
+**Archive Modes:**
+
+| Mode | Description |
+|---|---|
+| `--dry-run` | Identifies and displays old files without creating archives or deleting files. |
+| `--execute` | Creates and verifies the archive after user confirmation. |
+
+**Expected Output (Dry-Run Mode):**
+
+```text
+====================================
+          FILE ARCHIVER
+====================================
+
+Source Directory : /var/log
+Archive Directory: /home/user/archives
+Older Than       : 30 days
+Mode             : --dry-run
+
+Files identified:
+/var/log/old_application.log
+/var/log/old_system.log
+/var/log/old_backup.log
+
+Total files: 3
+
+Dry-run enabled. No files compressed or deleted.
+```
+
+**Expected Output (Execute Mode):**
+
+```text
+====================================
+          FILE ARCHIVER
+====================================
+
+Source Directory : /var/log
+Archive Directory: /home/user/archives
+Older Than       : 30 days
+Mode             : --execute
+
+Files identified:
+/var/log/old_application.log
+/var/log/old_system.log
+/var/log/old_backup.log
+
+Total files: 3
+
+Continue with archiving? (yes/no): yes
+
+Creating archive...
+
+Archive created successfully.
+
+Archive : /home/user/archives/old_files_20261202_103015.tar.gz
+Size    : 15M
+
+Delete original files after archiving? (yes/no): yes
+
+Removing original files...
+Removed: /var/log/old_application.log
+Removed: /var/log/old_system.log
+Removed: /var/log/old_backup.log
+
+Archiving completed.
+```
+
+**Archive Naming Convention:**
+
+Archives are generated using the following naming format:
+
+```text
+old_files_YYYYMMDD_HHMMSS.tar.gz
+```
+
+Example:
+
+```text
+old_files_20261202_103015.tar.gz
+```
+
+**Checksum Generation:**
+
+After creating the archive, the script generates a SHA-256 checksum file.
+
+Example:
+
+```text
+old_files_20261202_103015.tar.gz
+old_files_20261202_103015.tar.gz.sha256
+```
+
+Verify the archive checksum using:
+
+```bash
+sha256sum -c old_files_20261202_103015.tar.gz.sha256
+```
+
+Expected output:
+
+```text
+old_files_20261202_103015.tar.gz: OK
+```
+
+**Logging:**
+
+Archive activities are recorded in:
+
+```bash
+$HOME/logs/archive_files.log
+```
+
+Example log entries:
+
+```text
+[2026-12-02 10:30:15] DELETED: /var/log/old_application.log
+[2026-12-02 10:30:16] DELETED: /var/log/old_system.log
+[2026-12-02 10:30:16] DELETED: /var/log/old_backup.log
+[2026-12-02 10:30:17] ARCHIVE COMPLETED: /home/user/archives/old_files_20261202_103015.tar.gz
+```
+
+**Requirements:**
+- Linux operating system
+- Bash 4.0 or later
+- `find` utility
+- `tar` utility
+- `gzip` utility
+- `sha256sum` utility
+- `realpath` utility
+- `mkdir` utility
+- `mv` and `rm` utilities
+- `cmp` utility
+- `du` utility
+- `cut` utility
+- Read and write permissions for the relevant directories
+
+**Important Notes:**
+- Both source and archive directories are mandatory.
+- The archive directory must be outside the source directory.
+- The script only archives regular files.
+- File selection is based on modification time using `find -mtime`.
+- Dry-run mode does not create archives or modify original files.
+- Original files are retained by default.
+- Original files are deleted only after explicit confirmation and content comparison against the archive.
+- Archive integrity is checked before publishing the archive.
+- SHA-256 checksums are generated for subsequent integrity verification.
+- Use `sudo` when accessing restricted system directories.
+- Keep archives on separate storage for better disaster recovery.
+- The expected output is illustrative. Actual results depend on your filesystem.
+
 ## General Notes
 
 - Review each script's variables and command-line arguments before execution.
