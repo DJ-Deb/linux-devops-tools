@@ -1260,6 +1260,244 @@ Example log entries:
 - Review cleanup candidates carefully before executing the deletion operation.
 - The expected output is illustrative. Actual results depend on your filesystem.
 
+<a id="file-permissions"></a>
+
+### 7. File Permission Management (`file_permissions.sh`)
+
+**Purpose:**  
+Inspect file or directory permissions, modify permissions using `chmod`, and change ownership using `chown`. The script supports a dry-run mode to preview changes before applying them.
+
+#### Features
+
+- **Permission inspection:** Displays file permissions, numeric permission values, owner, group, and file size.
+- **Permission modification:** Changes permissions using numeric (`755`, `644`) or symbolic (`u+x`, `g-w`) formats.
+- **Ownership modification:** Changes file or directory ownership using `OWNER[:GROUP]`.
+- **Dry-run mode:** Previews the operation without modifying the target.
+- **Execution confirmation:** Requires explicit user confirmation before applying changes.
+- **Operation logging:** Records successful and failed permission or ownership changes.
+- **Updated information:** Displays permissions and ownership after execution.
+
+#### Execution
+
+Navigate to the script directory:
+
+```bash
+cd linux-scripts
+```
+
+Make the script executable:
+
+```bash
+chmod +x file_permissions.sh
+```
+
+Run the script:
+
+```bash
+bash ./file_permissions.sh ACTION PATH VALUE MODE
+```
+
+#### Command-Line Arguments
+
+| Argument | Required | Default | Description |
+|---|---|---|---|
+| `ACTION` | Yes | None | Operation: `inspect`, `chmod`, or `chown` |
+| `PATH` | Yes | None | Target file or directory |
+| `VALUE` | For `chmod` / `chown` | None | Permission value or ownership |
+| `MODE` | No | `--dry-run` | `--dry-run` or `--execute` |
+
+#### Syntax
+
+**1. Inspect file permissions**
+
+```bash
+bash ./file_permissions.sh inspect PATH
+```
+
+**2. Change file permissions**
+
+```bash
+bash ./file_permissions.sh chmod PATH PERMISSION [MODE]
+```
+
+**3. Change file ownership**
+
+```bash
+bash ./file_permissions.sh chown PATH OWNER[:GROUP] [MODE]
+```
+
+#### Usage Examples
+
+**1. Inspect file permissions**
+
+```bash
+bash ./file_permissions.sh inspect /var/log/syslog
+```
+
+**2. Inspect directory permissions**
+
+```bash
+bash ./file_permissions.sh inspect /var/www/html
+```
+
+**3. Preview permission changes**
+
+```bash
+bash ./file_permissions.sh chmod /var/www/html/index.html 644
+```
+
+**4. Apply permission changes**
+
+```bash
+bash ./file_permissions.sh chmod /var/www/html/index.html 644 --execute
+```
+
+**5. Add execute permission symbolically**
+
+```bash
+bash ./file_permissions.sh chmod deploy.sh u+x --execute
+```
+
+**6. Preview ownership changes**
+
+```bash
+bash ./file_permissions.sh chown /var/www/html www-data:www-data
+```
+
+**7. Apply ownership changes**
+
+```bash
+bash ./file_permissions.sh chown /var/www/html www-data:www-data --execute
+```
+
+**8. Change only the owner**
+
+```bash
+bash ./file_permissions.sh chown appuser /opt/application --execute
+```
+
+#### Alternative Bash Execution
+
+You can execute the script without making it executable:
+
+```bash
+bash file_permissions.sh inspect /etc/hosts
+```
+
+```bash
+bash file_permissions.sh chmod /var/www/html/index.html 644 --execute
+```
+
+#### Operation Modes
+
+| Mode | Description |
+|---|---|
+| `--dry-run` | Displays the intended operation without making changes. |
+| `--execute` | Requests confirmation and then applies the operation. |
+
+**Important:** Dry-run is the default mode. The script only modifies permissions or ownership when `--execute` is explicitly supplied and the user confirms with `yes`.
+
+#### Expected Output
+
+**Permission inspection:**
+
+```text
+====================================
+       FILE PERMISSION REPORT
+====================================
+
+File        : /var/www/html/index.html
+Permissions : -rw-r--r--
+Numeric     : 644
+Owner       : root
+Group       : root
+Size        : 2048 bytes
+```
+
+**Dry-run permission change:**
+
+```text
+====================================
+      PERMISSION MANAGEMENT
+====================================
+Action : chmod
+Target : /var/www/html/index.html
+Value  : 755
+Mode   : --dry-run
+
+Dry-run: Operation preview only.
+Would execute: chmod '755' '/var/www/html/index.html'
+```
+
+**Successful execution:**
+
+```text
+Apply this permission change? (yes/no): yes
+
+Permissions updated successfully.
+
+Updated File Information:
+Permissions: -rwxr-xr-x (755)
+Owner       : root
+Group       : root
+
+Operation completed.
+```
+
+#### Logging
+
+All permission and ownership changes are logged in:
+
+```text
+$HOME/logs/file_permissions.log
+```
+
+Example log entries:
+
+```text
+[2026-12-02 10:30:15] CHMOD: 755 -> /var/www/html/index.html
+[2026-12-02 10:35:20] CHOWN: www-data:www-data -> /var/www/html
+[2026-12-02 10:40:12] CHMOD FAILED: /etc/shadow
+```
+
+#### Requirements
+
+- Bash
+- `stat`
+- `chmod`
+- `chown`
+- `mkdir`
+- `date`
+
+#### Important Notes
+
+1. **Root privileges:** Changing ownership with `chown` generally requires root privileges or appropriate system permissions.
+2. **Recursive changes:** This script does not use recursive options. It changes permissions or ownership only on the specified target.
+3. **Symbolic permissions:** Supports common symbolic formats such as `u+x`, `g-w`, and `a+r`.
+4. **Numeric permissions:** Supports three- and four-digit octal values, such as `755`, `644`, and `4755`.
+5. **Special permissions:** Four-digit numeric modes can set special bits such as setuid, setgid, and sticky bit. Use these carefully.
+6. **Dry-run limitation:** The script previews the command but does not verify whether the operation would succeed.
+7. **Inspect mode:** The `inspect` action does not modify anything and does not require an execution mode.
+8. **Ownership validation:** The script performs basic input validation, but the operating system ultimately determines whether the specified owner and group exist and whether the change is permitted.
+9. **Target paths:** Quote paths containing spaces when invoking the script.
+
+#### Production Recommendations
+
+For production environments, consider adding:
+
+- Recursive permission and ownership management as an explicit, separately confirmed option.
+- Before-and-after permission snapshots for auditing.
+- Validation of owner and group names using system account databases.
+- Support for ACL inspection and modification using `getfacl` and `setfacl`.
+- A `--force` or non-interactive mode for controlled automation.
+- File locking to prevent concurrent operations.
+- Logging of the executing user, timestamp, action, and exit status.
+- Additional validation for symbolic permission expressions.
+
+**Security recommendation:** Avoid applying broad permissions such as `777` or recursively changing ownership of system directories unless you fully understand the security implications.
+
+
+
 ## General Notes
 
 - Review each script's variables and command-line arguments before execution.
