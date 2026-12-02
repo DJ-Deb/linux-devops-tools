@@ -1496,7 +1496,221 @@ For production environments, consider adding:
 
 **Security recommendation:** Avoid applying broad permissions such as `777` or recursively changing ownership of system directories unless you fully understand the security implications.
 
+<a id="file-search"></a>
 
+### 8. File Search Utility (`file_search.sh`)
+
+**Purpose:**  
+Search for files and directories using filename patterns, with optional filters for file type, minimum size, maximum size, modification time, and case-insensitive matching.
+
+#### Features
+
+- **Pattern-based search:** Search using filename patterns and wildcards.
+- **File type filtering:** Search only files (`f`) or directories (`d`).
+- **Minimum size filtering:** Find entries larger than a specified size.
+- **Maximum size filtering:** Find entries smaller than a specified size.
+- **Modification time filtering:** Find entries modified within the last specified number of days.
+- **Case-insensitive search:** Match filenames regardless of letter case.
+- **Match counting:** Displays the total number of matching entries.
+- **Logging:** Records search parameters and completion statistics.
+- **Safe filename handling:** Uses null-delimited output from `find`, allowing filenames containing spaces and special characters.
+
+#### Execution
+
+Navigate to the script directory:
+
+```bash
+cd linux-scripts
+```
+
+Make the script executable:
+
+```bash
+chmod +x file_search.sh
+```
+
+Run the script:
+
+```bash
+bash ./file_search.sh DIRECTORY PATTERN [OPTIONS]
+```
+
+#### Command-Line Arguments
+
+| Argument | Required | Default | Description |
+|---|---|---|---|
+| `DIRECTORY` | Yes | None | Directory where the search starts |
+| `PATTERN` | Yes | None | Filename pattern to match |
+| `--type` | No | All types | Search for files (`f`) or directories (`d`) |
+| `--min-size` | No | No minimum | Minimum size filter |
+| `--max-size` | No | No maximum | Maximum size filter |
+| `--mtime` | No | No time filter | Modified within the last specified number of days |
+| `--iname` | No | Case-sensitive | Enable case-insensitive matching |
+| `--help` | No | None | Display usage instructions |
+
+#### Syntax
+
+```bash
+bash ./file_search.sh DIRECTORY PATTERN [OPTIONS]
+```
+
+#### Usage Examples
+
+**1. Find all log files**
+
+```bash
+bash ./file_search.sh /var/log "*.log"
+```
+
+**2. Find text files in a directory**
+
+```bash
+bash ./file_search.sh /home "*.txt" --type f
+```
+
+**3. Find directories matching a pattern**
+
+```bash
+bash ./file_search.sh /home "backup*" --type d
+```
+
+**4. Find log files modified within the last 7 days**
+
+```bash
+bash ./file_search.sh /var/log "*.log" --mtime 7
+```
+
+**5. Find files larger than 10 MB**
+
+```bash
+bash ./file_search.sh /home "*.pdf" --min-size 10M
+```
+
+**6. Find files smaller than 500 MB**
+
+```bash
+bash ./file_search.sh /home "*.zip" --max-size 500M
+```
+
+**7. Find files between specified size limits**
+
+```bash
+bash ./file_search.sh /var/log "*.log" --min-size 10M --max-size 500M
+```
+
+**8. Perform case-insensitive search**
+
+```bash
+bash ./file_search.sh /home "backup*" --iname
+```
+
+**9. Combine multiple filters**
+
+```bash
+bash ./file_search.sh /var/log "*.log" --type f --min-size 10M --mtime 7 --iname
+```
+
+**10. Display help**
+
+```bash
+bash ./file_search.sh --help
+```
+
+#### File Size Formats
+
+The script accepts GNU `find` size suffixes:
+
+| Suffix | Meaning |
+|---|---|
+| `c` | Bytes |
+| `w` | Two-byte words |
+| `b` | 512-byte blocks |
+| `k` | KiB |
+| `M` | MiB |
+| `G` | GiB |
+| `T` | TiB |
+| `P` | PiB |
+
+Examples:
+
+```bash
+--min-size 100M
+--max-size 1G
+--min-size 4096c
+```
+
+**Important:** The script uses GNU `find` size comparisons. `--min-size` uses `-size +VALUE`, and `--max-size` uses `-size -VALUE`. GNU `find` rounds size values up to units when evaluating these comparisons, so the filters are not exact byte-range comparisons.
+
+#### Expected Output
+
+```text
+==========================================
+ File Search Utility
+==========================================
+Directory : /var/log
+Pattern   : *.log
+==========================================
+[2026-12-02 14:30:00] Searching directory=/var/log pattern=*.log
+/var/log/syslog.log
+/var/log/auth.log
+/var/log/application.log
+==========================================
+Total matches: 3
+[2026-12-02 14:30:01] Search completed. Matches=3
+```
+
+#### Logging
+
+Search activity is recorded in:
+
+```text
+$HOME/logs/file_search.log
+```
+
+Example log entries:
+
+```text
+[2026-12-02 14:30:00] Searching directory=/var/log pattern=*.log
+[2026-12-02 14:30:01] Search completed. Matches=3
+```
+
+#### Requirements
+
+- Bash
+- GNU `find`
+- `basename`
+- `mkdir`
+- `date`
+- `tee`
+
+#### Important Notes
+
+1. **Quote patterns:** Always quote patterns such as `"*.log"` and `"backup*"` to prevent the shell from expanding them before the script receives them.
+2. **Recursive search:** The search includes subdirectories under the specified starting directory.
+3. **Default search type:** If `--type` is omitted, both files and directories can match.
+4. **Modification time:** `--mtime 7` uses `find -mtime -8`, which selects entries whose modification age is less than approximately eight 24-hour periods. It is not an exact rolling seven-day timestamp comparison.
+5. **Size filters:** When both size options are supplied, both conditions must match.
+6. **Permissions:** The script may skip inaccessible directories or encounter permission errors. Run with appropriate privileges when necessary.
+7. **Symbolic links:** The default `find` behavior does not follow symbolic links to directories.
+8. **No deletion:** This utility only searches and reports matching paths; it does not modify or delete files.
+9. **Strict error handling:** `set -Eeuo pipefail` enables stricter Bash error handling. An unexpected failure in the search process can terminate the script.
+10. **Logging behavior:** Search parameters and match counts are logged, but individual matching paths are printed only to the terminal.
+
+#### Production Recommendations
+
+For production environments, consider adding:
+
+- `--exclude` support for ignoring directories such as `node_modules`, `.git`, and cache folders.
+- `--max-depth` support to limit recursive search depth.
+- `--output FILE` to save search results.
+- `--count-only` to display only the number of matches.
+- `--empty` to find empty files and directories.
+- `--user` and `--group` filters for ownership-based searches.
+- Exact timestamp filtering using `-newermt` for more precise time ranges.
+- Separate error logging for inaccessible directories and failed searches.
+- An option to follow symbolic links when explicitly required.
+
+**DevOps use cases:** Finding old logs, locating large files, identifying backup files, auditing directory contents, and investigating disk usage across Linux servers.
 
 ## General Notes
 
