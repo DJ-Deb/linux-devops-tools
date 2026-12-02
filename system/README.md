@@ -3,6 +3,21 @@
 
 A collection of essential Bash utility scripts for Linux system administration, server monitoring, and DevOps automation.
 
+## Table of Contents
+
+- [System Information (`system_info.sh`)](#system-info)
+- [System Health Monitoring (`system_health.sh`)](#system-health-monitoring)
+- [CPU Monitoring (`cpu_monitor.sh`)](#cpu-monitoring)
+- [Memory Monitoring (`memory_monitor.sh`)](#memory-monitoring)
+- [Disk Monitoring (`disk_monitor.sh`)](#disk-monitoring)
+- [Process Monitoring (`process_monitor.sh`)](#process-monitoring)
+- [System Uptime & Load Monitoring (`uptime_check.sh`)](#system-uptime-load-monitoring)
+- [User Management (`user_management.sh`)](#user-management)
+- [Service Management (`service_management.sh`)](#service-management)
+
+---
+
+
 | Script | Responsibility |
 |---|---|
 | `system_info.sh` | Display OS, kernel, hostname, and system architecture |
@@ -31,6 +46,8 @@ Execute a script:
 
 **Note:** Some scripts may require `sudo` privileges.
 
+
+<a id="system-info"></a>
 
 ### 1. System Information (`system_info.sh`)
 
@@ -105,6 +122,8 @@ CPU Type      : Intel(R) Core(TM) ...
 
 **Note:** The expected output is illustrative. Actual values depend on your Linux system.
 
+
+<a id="system-health-monitoring"></a>
 
 ### 2. System Health Monitoring (`system_health.sh`)
 
@@ -226,6 +245,8 @@ DISK_THRESHOLD=80
 
 **Note:** Root privileges are generally not required for basic monitoring. Some process and service details may require elevated permissions.
 
+
+<a id="cpu-monitoring"></a>
 
 ### 3. CPU Monitoring (`cpu_monitor.sh`)
 
@@ -350,6 +371,8 @@ LOG_FILE="cpu_monitor_$(date +%Y%m%d).log"
 
 **Note:** The script requires `mpstat`, which is provided by the `sysstat` package. Root privileges are not normally required.
 
+
+<a id="memory-monitoring"></a>
 
 ### 4. Memory Monitoring (`memory_monitor.sh`)
 
@@ -496,6 +519,8 @@ LOG_FILE="memory_monitor_$(date +%Y%m%d).log"
 **Note:** Root privileges are not normally required for memory monitoring.
 
 
+<a id="disk-monitoring"></a>
+
 ### 5. Disk Monitoring (`disk_monitor.sh`)
 
 Continuously monitors Linux filesystem storage utilization and inode consumption, providing real-time disk health reports with configurable threshold-based alerts.
@@ -632,6 +657,8 @@ LOG_FILE="disk_monitor_$(date +%Y%m%d).log"
 
 **Note:** Root privileges are not normally required for monitoring mounted filesystems.
 
+
+<a id="process-monitoring"></a>
 
 ### 6. Process Monitoring (`process_monitor.sh`)
 
@@ -794,6 +821,8 @@ LOG_FILE="process_monitor_$(date +%Y%m%d).log"
 **Note:** Root privileges are not normally required. However, processes belonging to other users may have limited visibility depending on system permissions.
 
 
+<a id="system-uptime-load-monitoring"></a>
+
 ### 7. System Uptime & Load Monitoring (`uptime_check.sh`)
 
 Continuously monitors Linux system uptime, load averages, and CPU core utilization to evaluate overall server load and availability.
@@ -939,6 +968,8 @@ System Status      : NORMAL
 
 **Note:** Load percentage is a normalized load indicator, not actual CPU utilization. Linux load average also includes tasks waiting for certain I/O operations.
 
+
+<a id="user-management"></a>
 
 ## 8. User Management Script (`user_management.sh`)
 
@@ -1105,6 +1136,8 @@ Example:
 
 **Note:** User deletion with `userdel -r` removes the user's home directory and mail spool where supported. Review the account and its data before confirming deletion.
 
+
+<a id="service-management"></a>
 
 ## 9. Service Management Script (`service_management.sh`)
 
