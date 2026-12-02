@@ -52,6 +52,91 @@ bash find_large_files.sh
 
 ---
 
+### Execution
+
+The `find_large_files.sh` script scans a specified directory and identifies files larger than a given size. It displays the largest files in descending order.
+
+**Syntax:**
+
+```bash
+./find_large_files.sh [SEARCH_DIR] [MIN_SIZE] [TOP_LIMIT]
+```
+
+**Arguments:**
+
+| Argument | Description | Default |
+|---|---|---|
+| `SEARCH_DIR` | Directory to scan for large files | `/` |
+| `MIN_SIZE` | Minimum file size to search for | `100M` |
+| `TOP_LIMIT` | Maximum number of results to display | `20` |
+
+**Examples:**
+
+1. Scan the entire filesystem using default configurations:
+
+```bash
+sudo ./find_large_files.sh
+```
+
+2. Scan a specific directory:
+
+```bash
+./find_large_files.sh /var/log
+```
+
+3. Find files larger than 500 MB:
+
+```bash
+./find_large_files.sh /home 500M
+```
+
+4. Display the top 10 files larger than 100 MB:
+
+```bash
+./find_large_files.sh /var 100M 10
+```
+
+5. Scan a directory for files larger than 1 GB and display the top 5:
+
+```bash
+./find_large_files.sh /home 1G 5
+```
+
+**Supported Size Units:**
+
+- `K` – Kilobytes
+- `M` – Megabytes
+- `G` – Gigabytes
+- `T` – Terabytes
+
+**Sample Output:**
+
+```text
+====================================
+       LARGE FILE SCANNER
+====================================
+
+Search Directory : /var/log
+Minimum Size     : 100M
+Top Results      : 20
+
+Searching for large files...
+
+1.2GB  /var/log/application.log
+850MB  /var/log/system.log
+450MB  /var/log/archive.log
+
+Scan completed.
+```
+
+**Requirements:**
+
+- Linux environment with GNU `find`, `sort`, `head`, and `numfmt`.
+- Execute with `sudo` if you need access to protected directories.
+- The script suppresses permission-related errors and displays only accessible files.
+
+**Note:** The script scans recursively. Searching the entire filesystem (`/`) may take some time depending on disk size and permissions.
+
 
 
 ## General Notes
