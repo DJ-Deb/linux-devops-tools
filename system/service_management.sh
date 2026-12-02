@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Configuration
-LOG_FILE="service_management.log"
+LOG_FILE="service_management_$(date +%Y%m%d).log"
 
 # Colors
 GREEN='\033[0;32m'
