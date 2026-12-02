@@ -17,8 +17,6 @@ A collection of essential Bash utility scripts for Linux file management, storag
 
 ---
 
-## Overview
-
 | Script | Responsibility |
 |---|---|
 | `find_large_files.sh` | Find files consuming excessive storage |
@@ -53,6 +51,7 @@ bash find_large_files.sh
 **Note:** Some operations may require `sudo` privileges depending on the directories and files being accessed or modified. Review cleanup, backup, archive, and permission changes before running them on production systems.
 
 ---
+
 
 
 ## General Notes
