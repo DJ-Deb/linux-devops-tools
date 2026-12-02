@@ -28,33 +28,51 @@ A collection of essential Bash utility scripts for Linux file management, storag
 | `file_permissions.sh` | Manage file permissions |
 | `file_search.sh` | Search files using patterns |
 
-## Usage
+---
 
-Make the scripts executable:
+<a id="find-large-files"></a>
+
+### 1. Find Large Files (`find_large_files.sh`)
+
+Scans a specified directory and identifies files consuming excessive disk space. Displays the largest files based on the specified minimum file size and result limit.
+
+**Features:**
+- Search for files larger than a specified size.
+- Specify a custom directory to scan.
+- Configure the minimum file size.
+- Limit the number of results displayed.
+- Sort results by file size in descending order.
+- Display file sizes in human-readable format.
+
+**Execution:**
+
+1. Navigate to the directory containing the script:
 
 ```bash
-chmod +x *.sh
+cd linux-scripts
 ```
 
-Execute a script:
+2. Give execution permission:
+
+```bash
+chmod +x find_large_files.sh
+```
+
+3. Execute the script with default configuration:
 
 ```bash
 ./find_large_files.sh
 ```
 
-You can also execute a script directly through Bash:
+**Execution with Custom Arguments:**
 
-```bash
-bash find_large_files.sh
-```
+The script accepts three optional command-line arguments:
 
-**Note:** Some operations may require `sudo` privileges depending on the directories and files being accessed or modified. Review cleanup, backup, archive, and permission changes before running them on production systems.
-
----
-
-### Execution
-
-The `find_large_files.sh` script scans a specified directory and identifies files larger than a given size. It displays the largest files in descending order.
+| Argument | Description | Default Value |
+|---|---|---|
+| `$1` | Directory to search | `/` |
+| `$2` | Minimum file size | `100M` |
+| `$3` | Maximum number of results | `20` |
 
 **Syntax:**
 
@@ -62,54 +80,39 @@ The `find_large_files.sh` script scans a specified directory and identifies file
 ./find_large_files.sh [SEARCH_DIR] [MIN_SIZE] [TOP_LIMIT]
 ```
 
-**Arguments:**
-
-| Argument | Description | Default |
-|---|---|---|
-| `SEARCH_DIR` | Directory to scan for large files | `/` |
-| `MIN_SIZE` | Minimum file size to search for | `100M` |
-| `TOP_LIMIT` | Maximum number of results to display | `20` |
-
 **Examples:**
 
-1. Scan the entire filesystem using default configurations:
+1. Search the entire filesystem for files larger than 100 MB:
 
 ```bash
-sudo ./find_large_files.sh
+./find_large_files.sh
 ```
 
-2. Scan a specific directory:
+2. Search `/var/log` for files larger than 50 MB:
 
 ```bash
-./find_large_files.sh /var/log
+./find_large_files.sh /var/log 50M
 ```
 
-3. Find files larger than 500 MB:
+3. Search `/home` for files larger than 200 MB and display the top 10 results:
 
 ```bash
-./find_large_files.sh /home 500M
+./find_large_files.sh /home 200M 10
 ```
 
-4. Display the top 10 files larger than 100 MB:
+4. Search the current directory for files larger than 500 MB and display the top 5 results:
 
 ```bash
-./find_large_files.sh /var 100M 10
+./find_large_files.sh . 500M 5
 ```
 
-5. Scan a directory for files larger than 1 GB and display the top 5:
+**Alternative Execution Using Bash:**
 
 ```bash
-./find_large_files.sh /home 1G 5
+bash find_large_files.sh /var/log 50M 10
 ```
 
-**Supported Size Units:**
-
-- `K` – Kilobytes
-- `M` – Megabytes
-- `G` – Gigabytes
-- `T` – Terabytes
-
-**Sample Output:**
+**Expected Output:**
 
 ```text
 ====================================
@@ -117,25 +120,34 @@ sudo ./find_large_files.sh
 ====================================
 
 Search Directory : /var/log
-Minimum Size     : 100M
-Top Results      : 20
+Minimum Size     : 50M
+Top Results      : 10
 
 Searching for large files...
 
-1.2GB  /var/log/application.log
-850MB  /var/log/system.log
-450MB  /var/log/archive.log
+125MB  /var/log/syslog
+98MB   /var/log/application.log
+75MB   /var/log/auth.log
+62MB   /var/log/kern.log
 
 Scan completed.
 ```
 
 **Requirements:**
+- Linux operating system
+- Bash shell
+- `find` utility
+- `sort` utility
+- `head` utility
+- `numfmt` utility (usually provided by GNU Coreutils)
 
-- Linux environment with GNU `find`, `sort`, `head`, and `numfmt`.
-- Execute with `sudo` if you need access to protected directories.
-- The script suppresses permission-related errors and displays only accessible files.
-
-**Note:** The script scans recursively. Searching the entire filesystem (`/`) may take some time depending on disk size and permissions.
+**Notes:**
+- The default search directory is `/`, which scans the entire filesystem.
+- Files that cannot be accessed are silently skipped.
+- Use `sudo` if you need permission to scan restricted directories.
+- File sizes are displayed using human-readable units such as KB, MB, and GB.
+- The script only scans and displays files. It does not delete or modify them.
+- The expected output is illustrative. Actual results depend on your filesystem.
 
 
 

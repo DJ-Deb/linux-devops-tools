@@ -17,7 +17,6 @@ A collection of essential Bash utility scripts for Linux system administration, 
 
 ---
 
-
 | Script | Responsibility |
 |---|---|
 | `system_info.sh` | Display OS, kernel, hostname, and system architecture |
@@ -30,22 +29,7 @@ A collection of essential Bash utility scripts for Linux system administration, 
 | `user_management.sh` | Create, modify, and delete Linux users |
 | `service_management.sh` | Start, stop, restart, and check system services |
 
-### Usage
-
-Make scripts executable:
-
-```bash
-chmod +x *.sh
-```
-
-Execute a script:
-
-```bash
-./system_info.sh
-```
-
-**Note:** Some scripts may require `sudo` privileges.
-
+---
 
 <a id="system-info"></a>
 
