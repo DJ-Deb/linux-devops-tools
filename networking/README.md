@@ -1272,3 +1272,20 @@ Each log entry includes:
 - The configured probe count applies only to the `traceroute` implementation.
 - The script prioritizes `traceroute` when both utilities are installed.
 - Traceroute helps identify where delays or routing issues may occur, but does not independently prove the exact cause of a network problem.
+
+### Important Notes
+
+- These scripts are designed primarily for Linux distributions. Some commands, package names, and options may differ across distributions.
+- Install all required dependencies before executing a script. The required packages are listed in each script's **Prerequisites** section.
+- Some scripts require root privileges to access network interfaces, firewall rules, or system-level information. Run them with `sudo` when necessary.
+- Use `chmod +x script_name.sh` to grant execution permission before running a script.
+- Execute scripts from the project directory or provide the appropriate paths when accessing configuration and log files.
+- Some scripts use external utilities such as `ping`, `curl`, `dig`, `traceroute`, `ss`, `ip`, `nc`, and `openssl`. Their availability depends on the installed packages.
+- Network checks may produce inaccurate or incomplete results when ICMP traffic, DNS queries, TCP connections, or traceroute probes are blocked by a firewall or network administrator.
+- A failed network probe does not always indicate that the destination server is unavailable. Network policies, firewalls, routing rules, and service configurations can affect the results.
+- Scripts that monitor network traffic generally collect statistics at execution time. Continuous monitoring scripts may need to remain running to calculate traffic rates accurately.
+- Log files are created or updated according to each script's configuration. Ensure the executing user has permission to write to the configured log directory.
+- Avoid running firewall-management operations without understanding their effects. Incorrect rules can block SSH access or interrupt existing network connections.
+- Validate IP addresses, hostnames, port numbers, and other arguments before execution. Use only trusted destinations and authorized systems for network testing.
+- These scripts are intended for system administration, troubleshooting, and learning purposes. Review the script before executing it in production environments.
+- Some commands and output formats may vary depending on the Linux distribution and installed utility versions.
