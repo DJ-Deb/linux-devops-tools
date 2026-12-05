@@ -12,8 +12,8 @@ A collection of practical Bash utility scripts for Linux network diagnostics, co
 - [HTTP Endpoint Health Check(`http_health_check.sh`)](#http-health-check)
 - [Firewall Manager(`firewall_manager.sh`)](#firewall-manager)
 - [Network Traffic Monitor(`network_traffic_monitor.sh`)](#network-traffic-monitor)
-- [Route Check(`route_check.sh`)](#route-check)
-- [Traceroute Check(`traceroute_check.sh`)](#traceroute-check)
+- [Network Routing Inspector(`route_check.sh`)](#route-check)
+- [Traceroute Network Path Analyzer(`traceroute_check.sh`)](#traceroute-check)
 
 ---
 
@@ -32,7 +32,7 @@ A collection of practical Bash utility scripts for Linux network diagnostics, co
 
 ---
 
- <a id="connectivity-check"></a>
+<a id="connectivity-check"></a>
 
 ### 1. Network Connectivity Check (`connectivity_check.sh`)
 
@@ -131,7 +131,7 @@ connectivity_check.log
 
 **Note:** Ping failures do not necessarily indicate that a host is unreachable. Some servers and networks block ICMP traffic while allowing TCP connections.
 
- <a id="port-check"></a>
+<a id="port-check"></a>
 
 ### 2. Port Listening Check (`port_check.sh`)
 
@@ -219,7 +219,7 @@ ERROR: Invalid port number: 70000
 
 **Note:** This script checks TCP listening sockets only. It does not verify whether the application is responding correctly or whether the port is accessible from another machine. Run with `sudo` if you need visibility into sockets restricted by system permissions.
 
- <a id="dns-lookup"></a>
+<a id="dns-lookup"></a>
 
 ### 3. DNS Lookup (`dns_lookup.sh`)
 
@@ -324,7 +324,7 @@ bash ./dns_lookup.sh example.com
 
 **Note:** An empty result for a particular DNS record does not necessarily indicate a DNS failure. The domain may simply not have that record configured. The script currently displays query results but does not validate individual DNS query response codes.
 
- <a id="network-monitor"></a>
+<a id="network-monitor"></a>
 
 ### 4. Network Interface Monitor (`network_monitor.sh`)
 
@@ -444,7 +444,7 @@ TX Dropped      : 0
 - Interface names vary across Linux systems. Common examples include `eth0`, `ens33`, `enp0s3`, and `wlan0`.
 - Some virtual interfaces, loopback interfaces, and wireless interfaces may also appear in the results.
 
- <a id="ssl-expiry-check"></a>
+<a id="ssl-expiry-check"></a>
 
 ### 5. SSL Certificate Expiration Check (`ssl_expiry_check.sh`)
 
@@ -565,7 +565,7 @@ WARNING_DAYS=15
 - The `timeout` command is used to prevent connections from hanging indefinitely.
 - The script uses GNU `date` syntax (`date -d`), so it is intended for Linux systems.
 
- <a id="http-health-check"></a>
+<a id="http-health-check"></a>
 
 ### 6. HTTP Endpoint Health Check (`http_health_check.sh`)
 
@@ -693,7 +693,7 @@ TIMEOUT=20
 - The script checks HTTP availability and response status, not application-level functionality.
 - The script currently accepts any URL supported by curl; use trusted URLs when executing health checks.
 
- <a id="firewall-manager"></a>
+<a id="firewall-manager"></a>
 
 ### 7. Firewall Manager (`firewall_manager.sh`)
 
@@ -859,3 +859,416 @@ To                         Action      From
 - Before enabling UFW on a remote server, ensure that SSH access (usually port 22) is allowed to avoid locking yourself out.
 - The `reset` operation removes existing firewall rules and should be used carefully.
 
+<a id="network-traffic-monitor"></a>
+
+### 8. Network Traffic Monitor (`network_traffic_monitor.sh`)
+
+A real-time network traffic monitoring utility for Linux systems. Tracks incoming (RX) and outgoing (TX) network traffic across network interfaces and calculates bandwidth usage in KB/s. Displays live traffic statistics in the terminal and records monitoring data in a CSV-compatible log file.
+
+**Features:**
+- Monitor all available network interfaces simultaneously.
+- Monitor a specific network interface.
+- Calculate real-time incoming (RX) bandwidth.
+- Calculate real-time outgoing (TX) bandwidth.
+- Display bandwidth usage in KB/s.
+- Track cumulative received and transmitted traffic during the monitoring session.
+- Automatically convert traffic values into B, KB, MB, and GB.
+- Display live network statistics in a continuously refreshed terminal.
+- Configure the monitoring interval.
+- Record traffic statistics with timestamps.
+- Generate CSV-compatible monitoring logs.
+- Stop monitoring using `Ctrl+C`.
+
+**Prerequisites:**
+
+The script requires Bash 4 or later, `awk`, and standard Linux utilities.
+
+```bash
+# Ubuntu / Debian
+sudo apt update
+sudo apt install bash gawk coreutils
+
+# RHEL / CentOS / Fedora
+sudo dnf install bash gawk coreutils
+```
+
+**Execution:**
+
+1. Navigate to the directory containing the script:
+
+```bash
+cd linux-scripts
+```
+
+2. Give execution permission:
+
+```bash
+chmod +x network_traffic_monitor.sh
+```
+
+3. Execute the script:
+
+**Monitor all network interfaces:**
+
+```bash
+bash ./network_traffic_monitor.sh
+```
+
+**Monitor a specific network interface:**
+
+```bash
+bash ./network_traffic_monitor.sh eth0
+```
+
+**Monitor a wireless interface:**
+
+```bash
+bash ./network_traffic_monitor.sh wlan0
+```
+
+**Identify available network interfaces:**
+
+```bash
+ls /sys/class/net/
+```
+
+**Example Output:**
+
+```text
+Network Traffic Monitor
+Monitoring interval: 2s
+Press Ctrl+C to stop.
+
+========== NETWORK TRAFFIC MONITOR ==========
+Timestamp: 2026-12-05 15:30:00
+Interval: 2s
+
+INTERFACE    INCOMING        OUTGOING        TOTAL RX       TOTAL TX
+--------------------------------------------------------------------------
+eth0         125.45 KB/s     45.32 KB/s      250.90 KB      90.64 KB
+lo           12.50 KB/s      12.50 KB/s      25.00 KB       25.00 KB
+
+Monitoring active...
+Log file: ./network_traffic.log
+```
+
+**Configuration:**
+
+You can customize the monitoring interval:
+
+```bash
+INTERVAL=2
+```
+
+For example, to collect traffic statistics every 5 seconds:
+
+```bash
+INTERVAL=5
+```
+
+You can also customize the log file location:
+
+```bash
+LOG_FILE="./network_traffic.log"
+```
+
+**Log File:**
+
+All monitoring records are appended to:
+
+```text
+network_traffic.log
+```
+
+The log file uses CSV-compatible columns:
+
+| Column | Description |
+|---|---|
+| `Timestamp` | Date and time of the measurement. |
+| `Interface` | Network interface name. |
+| `RX_KBps` | Incoming bandwidth in KB/s. |
+| `TX_KBps` | Outgoing bandwidth in KB/s. |
+| `RX_Total` | Cumulative received traffic during the session. |
+| `TX_Total` | Cumulative transmitted traffic during the session. |
+
+**Exit / Stop:**
+
+Press the following keyboard combination to stop monitoring:
+
+```text
+Ctrl + C
+```
+
+**Note:**
+- Traffic statistics are collected from `/sys/class/net/` interface counters.
+- Bandwidth is calculated using the difference between consecutive traffic measurements.
+- Cumulative totals represent traffic observed during the current monitoring session, not lifetime interface traffic.
+- The monitoring interval determines the frequency of bandwidth calculations.
+- The script requires Bash 4+ because it uses associative arrays.
+- Run the script in an interactive terminal because it uses `clear` to refresh the display.
+
+<a id="route-check"></a>
+
+### 9. Network Routing Inspector (`route_check.sh`)
+
+A Linux network routing inspection utility that displays IPv4 and IPv6 routing tables, identifies default gateways, checks gateway reachability, and inspects routing decisions for specific destination IP addresses. Helps DevOps engineers and system administrators troubleshoot network routing and connectivity issues.
+
+**Features:**
+- Display the complete IPv4 routing table.
+- Display the complete IPv6 routing table.
+- Identify configured IPv4 default gateways.
+- Display gateway IP addresses and associated network interfaces.
+- Check default gateway reachability using ICMP ping.
+- Inspect routing paths to specific destination IP addresses.
+- Display network interfaces with their assigned IP addresses.
+- Display network routing policies and rules.
+- Provide color-coded PASS, FAIL, and WARN messages.
+- Generate timestamped execution logs.
+- Support optional destination IP inspection.
+- Validate required networking dependencies.
+
+**Prerequisites:**
+
+The script requires `iproute2`, `iputils-ping`, and standard Linux utilities.
+
+```bash id="3x0qvs"
+# Ubuntu / Debian
+sudo apt update
+sudo apt install iproute2 iputils-ping gawk
+
+# RHEL / CentOS / Fedora
+sudo dnf install iproute iputils gawk
+```
+
+**Execution:**
+
+1. Navigate to the directory containing the script:
+
+```bash id="0cmtk4"
+cd linux-scripts
+```
+
+2. Give execution permission:
+
+```bash id="a5drmz"
+chmod +x route_check.sh
+```
+
+3. Execute the script:
+
+**Inspect all network routing information:**
+
+```bash id="q6xb4y"
+bash ./route_check.sh
+```
+
+**Inspect the routing path to a specific destination:**
+
+```bash id="9g4k1v"
+bash ./route_check.sh 8.8.8.8
+```
+
+**Inspect the routing path to Google's DNS server:**
+
+```bash id="x2rf3j"
+bash ./route_check.sh 1.1.1.1
+```
+
+**Example Output:**
+
+```text id="s8wn35"
+========== NETWORK INTERFACES ==========
+lo               UNKNOWN        127.0.0.1/8
+eth0             UP             192.168.1.10/24
+
+========== IPV4 ROUTING TABLE ==========
+default via 192.168.1.1 dev eth0
+192.168.1.0/24 dev eth0 proto kernel scope link
+
+========== IPV6 ROUTING TABLE ==========
+::1 dev lo proto kernel metric 256
+
+========== DEFAULT GATEWAY ==========
+default via 192.168.1.1 dev eth0
+Gateway: 192.168.1.1
+Interface: eth0
+[PASS] Gateway reachable
+
+========== ROUTING RULES ==========
+0: from all lookup local
+32766: from all lookup main
+32767: from all lookup default
+
+========== DESTINATION ROUTE ==========
+Destination: 8.8.8.8
+8.8.8.8 via 192.168.1.1 dev eth0 src 192.168.1.10
+
+Routing inspection completed
+```
+
+**Log File:**
+
+Execution summaries are stored in:
+
+```text
+route_check.log
+```
+
+**Exit Codes:**
+
+| Exit Code | Description |
+|---|---|
+| `0` | Routing inspection completed. |
+| `1` | Required networking dependency is missing. |
+| `2` | Invalid command-line arguments. |
+
+**Note:**
+- The script displays routing information without modifying network configuration.
+- Gateway reachability is checked using ICMP ping.
+- A gateway that does not respond to ping may still be operational because ICMP traffic can be blocked.
+- Destination route inspection uses the Linux kernel routing table to determine the selected route.
+- The optional destination argument should be an IP address because the script uses `ip route get`, not DNS resolution.
+- The routing information displayed depends on the current network configuration and routing policies.
+
+<a id="traceroute-check"></a>
+
+### 10. Traceroute Network Path Analyzer (`traceroute_check.sh`)
+
+A network diagnostic utility that traces the network path between a local Linux machine and a specified destination. Identifies intermediate routers (hops), measures response times, and helps DevOps engineers troubleshoot routing issues, network latency, and connectivity problems.
+
+**Features:**
+- Trace the network route to a domain or IP address.
+- Identify intermediate network hops between source and destination.
+- Display hop IP addresses without hostname resolution.
+- Configure the maximum number of hops.
+- Configure the timeout for each probe.
+- Send multiple probes per hop.
+- Support both `traceroute` and `tracepath` utilities.
+- Automatically detect available tracing utilities.
+- Display network path information in the terminal.
+- Generate timestamped diagnostic logs.
+- Validate destination, maximum hops, and timeout arguments.
+- Provide configurable tracing parameters.
+
+**Prerequisites:**
+
+Install either `traceroute` or `tracepath`.
+
+```bash
+# Ubuntu / Debian
+sudo apt update
+sudo apt install traceroute iputils-tracepath
+
+# RHEL / CentOS / Fedora
+sudo dnf install traceroute iputils
+```
+
+**Execution:**
+
+1. Navigate to the directory containing the script:
+
+```bash
+cd linux-scripts
+```
+
+2. Give execution permission:
+
+```bash
+chmod +x traceroute_check.sh
+```
+
+3. Execute the script:
+
+**Trace a domain using default settings:**
+
+```bash
+bash ./traceroute_check.sh google.com
+```
+
+**Trace an IP address:**
+
+```bash
+bash ./traceroute_check.sh 8.8.8.8
+```
+
+**Specify the maximum number of hops:**
+
+```bash
+bash ./traceroute_check.sh google.com 20
+```
+
+**Specify maximum hops and timeout:**
+
+```bash
+bash ./traceroute_check.sh example.com 30 5
+```
+
+**Example Output:**
+
+```text
+Starting network path analysis...
+
+========== TRACEROUTE DIAGNOSTICS ==========
+Destination : google.com
+Maximum hops: 30
+Timeout     : 3s
+Probes      : 3
+
+traceroute to google.com (...)
+ 1  192.168.1.1
+ 2  10.10.0.1
+ 3  172.16.0.1
+ 4  ...
+ 5  ...
+
+[INFO] Trace completed.
+```
+
+**Configuration:**
+
+You can customize the default monitoring parameters:
+
+```bash
+MAX_HOPS=30
+TIMEOUT=3
+PROBES=3
+LOG_FILE="./traceroute_check.log"
+```
+
+| Variable | Description | Default |
+|---|---|---|
+| `MAX_HOPS` | Maximum number of network hops. | `30` |
+| `TIMEOUT` | Timeout per probe in seconds. | `3` |
+| `PROBES` | Number of probes per hop (traceroute only). | `3` |
+| `LOG_FILE` | Diagnostic log file location. | `./traceroute_check.log` |
+
+**Log File:**
+
+Traceroute diagnostic results are appended to:
+
+```text
+traceroute_check.log
+```
+
+Each log entry includes:
+- Execution timestamp.
+- Destination hostname or IP address.
+- Traceroute output.
+- Intermediate hop information.
+- Probe response information.
+
+**Exit Codes:**
+
+| Exit Code | Description |
+|---|---|
+| `0` | Tracing completed successfully or the script completed its execution. |
+| `1` | Neither `traceroute` nor `tracepath` is installed. |
+| `2` | Invalid arguments or usage. |
+
+**Note:**
+- Routers may block or restrict traceroute probes, resulting in `*` entries or missing hop responses.
+- Missing responses do not necessarily indicate a network failure.
+- `traceroute` and `tracepath` use different probing methods and may produce different results.
+- The configured probe count applies only to the `traceroute` implementation.
+- The script prioritizes `traceroute` when both utilities are installed.
+- Traceroute helps identify where delays or routing issues may occur, but does not independently prove the exact cause of a network problem.
