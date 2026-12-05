@@ -131,8 +131,195 @@ connectivity_check.log
 
 **Note:** Ping failures do not necessarily indicate that a host is unreachable. Some servers and networks block ICMP traffic while allowing TCP connections.
 
+ <a id="port-check"></a>
 
+### 2. Port Listening Check (`port_check.sh`)
 
-## License
+Checks whether a specified TCP port is currently in the LISTENING state on the local Linux machine. Uses the `ss` networking utility to identify active listening ports.
 
-Add your chosen license to the repository (for example, an MIT `LICENSE` file) and update this section to match it.
+**Features:**
+- Check whether a specific TCP port is listening.
+- Validate port numbers (1–65535).
+- Identify active listening TCP ports.
+- Display SUCCESS, WARNING, and ERROR messages.
+- Return appropriate exit codes based on the check result.
+
+**Prerequisites:**
+
+Install the `ss` utility if it is not already available:
+
+```bash
+# Ubuntu / Debian
+sudo apt install iproute2
+
+# RHEL / CentOS / Fedora
+sudo dnf install iproute
+```
+
+**Execution:**
+
+1. Navigate to the directory containing the script:
+
+```bash
+cd linux-scripts
+```
+
+2. Give execution permission:
+
+```bash
+chmod +x port_check.sh
+```
+
+3. Execute the script by providing a port number:
+
+**Check common application ports:**
+
+```bash
+# HTTP
+bash ./port_check.sh 80
+
+# HTTPS
+bash ./port_check.sh 443
+
+# SSH
+bash ./port_check.sh 22
+
+# MySQL
+bash ./port_check.sh 3306
+
+# Node.js
+bsah ./port_check.sh 3000
+```
+
+**Example Output:**
+
+```text
+SUCCESS: Port 3000 is LISTENING
+```
+
+If the port is not listening:
+
+```text
+WARNING: Port 3000 is NOT LISTENING
+```
+
+If an invalid port is provided:
+
+```text
+ERROR: Invalid port number: 70000
+```
+
+**Exit Codes:**
+
+| Exit Code | Description |
+|---|---|
+| `0` | Port is listening. |
+| `1` | Missing or invalid port argument. |
+| `2` | Port is not listening. |
+
+**Note:** This script checks TCP listening sockets only. It does not verify whether the application is responding correctly or whether the port is accessible from another machine. Run with `sudo` if you need visibility into sockets restricted by system permissions.
+
+ <a id="dns-lookup"></a>
+
+### 3. DNS Lookup (`dns_lookup.sh`)
+
+Performs DNS queries for a specified domain name and retrieves various DNS records using the `dig` command-line utility. Helps network administrators and DevOps engineers inspect domain configurations and troubleshoot DNS-related issues.
+
+**Features:**
+- Retrieve IPv4 addresses (A records).
+- Retrieve IPv6 addresses (AAAA records).
+- Identify canonical domain names (CNAME records).
+- Retrieve mail server information (MX records).
+- Identify authoritative name servers (NS records).
+- Retrieve domain text records (TXT records).
+- Retrieve Start of Authority information (SOA records).
+- Check whether the required `dig` dependency is installed.
+- Display DNS records in organized sections.
+
+**Prerequisites:**
+
+Install the `dig` utility:
+
+```bash
+# Ubuntu / Debian
+sudo apt update
+sudo apt install dnsutils
+
+# RHEL / CentOS / Fedora
+sudo dnf install bind-utils
+```
+
+**Execution:**
+
+1. Navigate to the directory containing the script:
+
+```bash
+cd linux-scripts
+```
+
+2. Give execution permission:
+
+```bash
+chmod +x dns_lookup.sh
+```
+
+3. Execute the script by providing a domain name:
+
+**Lookup Google DNS records:**
+
+```bash
+./dns_lookup.sh google.com
+```
+
+**Lookup GitHub DNS records:**
+
+```bash
+./dns_lookup.sh github.com
+```
+
+**Lookup your own domain:**
+
+```bash
+./dns_lookup.sh example.com
+```
+
+**Example Output:**
+
+```text
+======================================
+ DNS Lookup: google.com
+======================================
+
+[A RECORD - IPv4]
+142.250.x.x
+
+[AAAA RECORD - IPv6]
+...
+
+[CNAME RECORD]
+
+[MX RECORD]
+...
+
+[NS RECORD]
+...
+
+[TXT RECORD]
+...
+
+[SOA RECORD]
+...
+
+======================================
+ DNS Lookup Completed
+======================================
+```
+
+**Exit Codes:**
+
+| Exit Code | Description |
+|---|---|
+| `0` | Script completed its DNS lookup commands. |
+| `1` | Missing domain argument or required dependency. |
+
+**Note:** An empty result for a particular DNS record does not necessarily indicate a DNS failure. The domain may simply not have that record configured. The script currently displays query results but does not validate individual DNS query response codes.
