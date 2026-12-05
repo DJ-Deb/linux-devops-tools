@@ -4,12 +4,12 @@ A collection of practical Bash utility scripts for Linux network diagnostics, co
 
 ## Table of Contents
 
-- [Connectivity Check(`connectivity_check.sh`)](#connectivity-check)
-- [Port Check(`port_check.sh`)](#port-check)
+- [Network Connectivity Check(`connectivity_check.sh`)](#connectivity-check)
+- [Port Listening Check(`port_check.sh`)](#port-check)
 - [DNS Lookup(`dns_lookup.sh`)](#dns-lookup)
-- [Network Monitor(`network_monitor.sh`)](#network-monitor)
+- [Network Interface Monitor(`network_monitor.sh`)](#network-monitor)
 - [SSL Expiry Check(`ssl_expiry_check.sh`)](#ssl-expiry-check)
-- [HTTP Health Check(`http_health_check.sh`)](#http-health-check)
+- [HTTP Endpoint Health Check(`http_health_check.sh`)](#http-health-check)
 - [Firewall Manager(`firewall_manager.sh`)](#firewall-manager)
 - [Network Traffic Monitor(`network_traffic_monitor.sh`)](#network-traffic-monitor)
 - [Route Check(`route_check.sh`)](#route-check)
@@ -324,9 +324,9 @@ bash ./dns_lookup.sh example.com
 
 **Note:** An empty result for a particular DNS record does not necessarily indicate a DNS failure. The domain may simply not have that record configured. The script currently displays query results but does not validate individual DNS query response codes.
 
- <a id="network-interface-monitor"></a>
+ <a id="network-monitor"></a>
 
-### 4. Network Interface Monitor (`network_interface_monitor.sh`)
+### 4. Network Interface Monitor (`network_monitor.sh`)
 
 Monitors and displays detailed network interface information for a Linux machine. Retrieves interface status, MAC addresses, assigned IP addresses, network traffic statistics, packet counts, errors, and dropped packets using Linux networking utilities and the `/sys/class/net` filesystem.
 
@@ -370,7 +370,7 @@ cd linux-scripts
 2. Give execution permission:
 
 ```bash
-chmod +x network_interface_monitor.sh
+chmod +x network_monitor.sh
 ```
 
 3. Execute the script:
@@ -378,19 +378,19 @@ chmod +x network_interface_monitor.sh
 **Monitor all network interfaces:**
 
 ```bash
-bash ./network_interface_monitor.sh
+bash ./network_monitor.sh
 ```
 
 **Monitor a specific network interface:**
 
 ```bash
-bash ./network_interface_monitor.sh eth0
+bash ./network_monitor.sh eth0
 ```
 
 **Monitor a wireless interface:**
 
 ```bash
-bash ./network_interface_monitor.sh wlan0
+bash ./network_monitor.sh wlan0
 ```
 
 **Identify available network interfaces:**
@@ -444,3 +444,251 @@ TX Dropped      : 0
 - Interface names vary across Linux systems. Common examples include `eth0`, `ens33`, `enp0s3`, and `wlan0`.
 - Some virtual interfaces, loopback interfaces, and wireless interfaces may also appear in the results.
 
+ <a id="ssl-certificate-check"></a>
+
+### 5. SSL Certificate Expiration Check (`ssl_expiry_check.sh`)
+
+Checks the SSL/TLS certificate of a specified domain and retrieves its expiration date. Calculates the remaining validity period and identifies certificates that are expired or approaching expiration. Useful for DevOps engineers to monitor HTTPS certificates and prevent unexpected SSL expiration issues.
+
+**Features:**
+- Retrieve SSL/TLS certificates from remote domains.
+- Support custom HTTPS ports.
+- Use port `443` by default.
+- Retrieve certificate expiration dates using OpenSSL.
+- Calculate remaining certificate validity in days.
+- Identify expired SSL certificates.
+- Generate warnings when certificates are approaching expiration.
+- Configure the certificate expiration warning threshold.
+- Validate domain and port arguments.
+- Apply a connection timeout to prevent indefinite execution.
+- Return different exit codes based on certificate status.
+
+**Prerequisites:**
+
+Install the required dependencies:
+
+```bash
+# Ubuntu / Debian
+sudo apt update
+sudo apt install openssl coreutils
+
+# RHEL / CentOS / Fedora
+sudo dnf install openssl coreutils
+```
+
+**Execution:**
+
+1. Navigate to the directory containing the script:
+
+```bash
+cd linux-scripts
+```
+
+2. Give execution permission:
+
+```bash
+chmod +x ssl_expiry_check.sh
+```
+
+3. Execute the script:
+
+**Check SSL certificate using the default port (443):**
+
+```bash
+bash ./ssl_expiry_check.sh google.com
+```
+
+**Check SSL certificate using a custom port:**
+
+```bash
+bsah ./ssl_expiry_check.sh example.com 443
+```
+
+**Check SSL certificate on a custom application port:**
+
+```bash
+bash ./ssl_expiry_check.sh example.com 8443
+```
+
+**Example Output:**
+
+```text
+==========================================
+       SSL CERTIFICATE CHECK
+==========================================
+
+Domain : google.com
+Port   : 443
+
+Expiration Date : Jun 15 23:59:59 2027 GMT
+Days Remaining  : 192
+STATUS          : VALID
+SSL certificate is healthy.
+```
+
+**Certificate Status:**
+
+| Status | Description |
+|---|---|
+| `VALID` | Certificate has more than 30 days remaining. |
+| `WARNING` | Certificate expires within 30 days. |
+| `EXPIRED` | Certificate has already expired. |
+
+**Exit Codes:**
+
+| Exit Code | Description |
+|---|---|
+| `0` | Certificate is valid and healthy. |
+| `1` | Missing domain, invalid port, or missing OpenSSL dependency. |
+| `2` | Certificate retrieval or expiration-date parsing failed. |
+| `3` | SSL certificate has expired. |
+| `4` | Certificate expires within the warning threshold. |
+
+**Configuration:**
+
+You can customize the warning threshold by modifying:
+
+```bash
+WARNING_DAYS=30
+```
+
+For example, to receive warnings 15 days before expiration:
+
+```bash
+WARNING_DAYS=15
+```
+
+**Note:**
+- The script checks certificate expiration only; it does not perform complete certificate-chain, hostname, or trust validation.
+- The remote server must be reachable, and the specified port must provide an SSL/TLS service.
+- SNI (Server Name Indication) is enabled through the `-servername` option.
+- The `timeout` command is used to prevent connections from hanging indefinitely.
+- The script uses GNU `date` syntax (`date -d`), so it is intended for Linux systems.
+
+ <a id="http-health-check"></a>
+
+### 6. HTTP Endpoint Health Check (`http_health_check.sh`)
+
+Monitors the availability and health of HTTP/HTTPS endpoints by sending HTTP requests and validating the returned status codes. Retrieves response time and remote server IP address to help DevOps engineers monitor application availability and troubleshoot endpoint connectivity issues.
+
+**Features:**
+- Check HTTP and HTTPS endpoint availability.
+- Validate HTTP response status codes.
+- Configure an expected HTTP status code.
+- Follow HTTP redirects automatically.
+- Measure endpoint response time.
+- Retrieve the remote server IP address.
+- Configure connection and total request timeouts.
+- Detect connection failures and unavailable endpoints.
+- Display HEALTHY, UNHEALTHY, and UNAVAILABLE statuses.
+- Return appropriate exit codes based on health-check results.
+
+**Prerequisites:**
+
+Install the required dependency:
+
+```bash
+# Ubuntu / Debian
+sudo apt update
+sudo apt install curl
+
+# RHEL / CentOS / Fedora
+sudo dnf install curl
+```
+
+**Execution:**
+
+1. Navigate to the directory containing the script:
+
+```bash
+cd linux-scripts
+```
+
+2. Give execution permission:
+
+```bash
+chmod +x http_health_check.sh
+```
+
+3. Execute the script:
+
+**Check an endpoint with the default expected status code (200):**
+
+```bash
+bash ./http_health_check.sh https://google.com
+```
+
+**Check an application API endpoint:**
+
+```bash
+bash./http_health_check.sh https://example.com/api/health
+```
+
+**Check an endpoint with a custom expected status code:**
+
+```bash
+bash ./http_health_check.sh https://example.com/api/health 201
+```
+
+**Check an endpoint expecting a redirect response:**
+
+```bash
+bash ./http_health_check.sh https://example.com 301
+```
+
+**Example Output:**
+
+```text
+==========================================
+          HTTP HEALTH CHECK
+==========================================
+
+URL             : https://example.com
+Expected Status: 200
+Timeout         : 10s
+
+HTTP Status     : 200
+Response Time   : 0.245s
+Remote IP       : 93.184.216.34
+
+STATUS          : HEALTHY
+Endpoint is responding successfully.
+```
+
+**Health Check Status:**
+
+| Status | Description |
+|---|---|
+| `HEALTHY` | Endpoint returned the expected HTTP status code. |
+| `UNHEALTHY` | Endpoint responded but returned an unexpected HTTP status code. |
+| `UNAVAILABLE` | Connection failed or the request timed out. |
+
+**Exit Codes:**
+
+| Exit Code | Description |
+|---|---|
+| `0` | Endpoint returned the expected HTTP status code. |
+| `1` | Missing URL, invalid expected status code, or missing curl dependency. |
+| `2` | HTTP request failed or connection timed out. |
+| `3` | Endpoint returned an unexpected HTTP status code. |
+
+**Configuration:**
+
+You can customize the request timeout by modifying:
+
+```bash
+TIMEOUT=10
+```
+
+For example, to allow requests up to 20 seconds:
+
+```bash
+TIMEOUT=20
+```
+
+**Note:**
+- The script follows HTTP redirects using the `-L` option.
+- The expected status code is compared against the final response after redirects.
+- HTTP 4xx and 5xx responses are treated as unhealthy unless explicitly specified as the expected status.
+- The script checks HTTP availability and response status, not application-level functionality.
+- The script currently accepts any URL supported by curl; use trusted URLs when executing health checks.
