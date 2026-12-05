@@ -268,19 +268,19 @@ chmod +x dns_lookup.sh
 **Lookup Google DNS records:**
 
 ```bash
-./dns_lookup.sh google.com
+bash ./dns_lookup.sh google.com
 ```
 
 **Lookup GitHub DNS records:**
 
 ```bash
-./dns_lookup.sh github.com
+bash ./dns_lookup.sh github.com
 ```
 
 **Lookup your own domain:**
 
 ```bash
-./dns_lookup.sh example.com
+bash ./dns_lookup.sh example.com
 ```
 
 **Example Output:**
@@ -323,3 +323,124 @@ chmod +x dns_lookup.sh
 | `1` | Missing domain argument or required dependency. |
 
 **Note:** An empty result for a particular DNS record does not necessarily indicate a DNS failure. The domain may simply not have that record configured. The script currently displays query results but does not validate individual DNS query response codes.
+
+ <a id="network-interface-monitor"></a>
+
+### 4. Network Interface Monitor (`network_interface_monitor.sh`)
+
+Monitors and displays detailed network interface information for a Linux machine. Retrieves interface status, MAC addresses, assigned IP addresses, network traffic statistics, packet counts, errors, and dropped packets using Linux networking utilities and the `/sys/class/net` filesystem.
+
+**Features:**
+- Monitor all available network interfaces.
+- Monitor a specific network interface by name.
+- Display interface operational status.
+- Retrieve MAC addresses.
+- Display assigned IPv4 and IPv6 addresses.
+- Monitor received and transmitted network traffic.
+- Convert network traffic from bytes to megabytes.
+- Display received and transmitted packet counts.
+- Track received and transmitted network errors.
+- Monitor received and transmitted dropped packets.
+- Validate network interface names.
+- Display information in organized sections.
+
+**Prerequisites:**
+
+The script requires the `ip` command and standard Linux utilities such as `awk`, `sed`, and `cat`.
+
+Install the required package if necessary:
+
+```bash
+# Ubuntu / Debian
+sudo apt update
+sudo apt install iproute2 gawk sed coreutils
+
+# RHEL / CentOS / Fedora
+sudo dnf install iproute gawk sed coreutils
+```
+
+**Execution:**
+
+1. Navigate to the directory containing the script:
+
+```bash
+cd linux-scripts
+```
+
+2. Give execution permission:
+
+```bash
+chmod +x network_interface_monitor.sh
+```
+
+3. Execute the script:
+
+**Monitor all network interfaces:**
+
+```bash
+bash ./network_interface_monitor.sh
+```
+
+**Monitor a specific network interface:**
+
+```bash
+bash ./network_interface_monitor.sh eth0
+```
+
+**Monitor a wireless interface:**
+
+```bash
+bash ./network_interface_monitor.sh wlan0
+```
+
+**Identify available network interfaces:**
+
+```bash
+ip -o link show
+```
+
+**Example Output:**
+
+```text
+==========================================
+       NETWORK INTERFACE MONITOR
+==========================================
+
+------------------------------------------
+Interface: eth0
+------------------------------------------
+Status          : up
+MAC Address     : 00:1a:2b:3c:4d:5e
+IPv4 Address    : 192.168.1.10/24
+IPv6 Address    : fe80::1234/64
+
+----- Traffic Statistics -----
+Received        : 125.45 MB
+Transmitted     : 45.32 MB
+RX Packets      : 105432
+TX Packets      : 85432
+
+----- Error Statistics -----
+RX Errors       : 0
+TX Errors       : 0
+RX Dropped      : 0
+TX Dropped      : 0
+
+==========================================
+       MONITORING COMPLETED
+==========================================
+```
+
+**Exit Codes:**
+
+| Exit Code | Description |
+|---|---|
+| `0` | Monitoring completed successfully. |
+| `1` | Required dependency missing or requested interface does not exist. |
+
+**Note:**
+- Traffic statistics represent cumulative counters since the interface was initialized or its statistics were reset.
+- The script reports total traffic, not real-time bandwidth or network speed.
+- Interface names vary across Linux systems. Common examples include `eth0`, `ens33`, `enp0s3`, and `wlan0`.
+- Some virtual interfaces, loopback interfaces, and wireless interfaces may also appear in the results.
+
