@@ -444,7 +444,7 @@ TX Dropped      : 0
 - Interface names vary across Linux systems. Common examples include `eth0`, `ens33`, `enp0s3`, and `wlan0`.
 - Some virtual interfaces, loopback interfaces, and wireless interfaces may also appear in the results.
 
- <a id="ssl-certificate-check"></a>
+ <a id="ssl-expiry-check"></a>
 
 ### 5. SSL Certificate Expiration Check (`ssl_expiry_check.sh`)
 
@@ -692,3 +692,170 @@ TIMEOUT=20
 - HTTP 4xx and 5xx responses are treated as unhealthy unless explicitly specified as the expected status.
 - The script checks HTTP availability and response status, not application-level functionality.
 - The script currently accepts any URL supported by curl; use trusted URLs when executing health checks.
+
+ <a id="firewall-manager"></a>
+
+### 7. Firewall Manager (`firewall_manager.sh`)
+
+A command-line firewall management utility for Linux systems using UFW (Uncomplicated Firewall). Allows administrators and DevOps engineers to manage firewall rules, control network access, allow or deny specific ports and IP addresses, and monitor firewall status through a single Bash script.
+
+**Features:**
+- Display firewall status and detailed configuration.
+- Enable and disable the UFW firewall.
+- Allow incoming traffic on specific TCP ports.
+- Allow incoming traffic on specific UDP ports.
+- Deny incoming traffic on specific TCP or UDP ports.
+- Delete existing allow or deny firewall rules.
+- Allow traffic from specific IPv4 addresses.
+- Deny traffic from specific IPv4 addresses.
+- Validate port numbers and network protocols.
+- Validate IPv4 addresses using Python's `ipaddress` module.
+- Reset all firewall rules with interactive confirmation.
+- Require root privileges for firewall operations.
+- Provide command-line arguments for firewall management.
+
+**Prerequisites:**
+
+The script requires UFW and Python 3.
+
+Install the required dependencies:
+
+```bash
+# Ubuntu / Debian
+sudo apt update
+sudo apt install ufw python3
+
+# RHEL / CentOS / Fedora
+sudo dnf install ufw python3
+```
+
+**Execution:**
+
+1. Navigate to the directory containing the script:
+
+```bash
+cd linux-scripts
+```
+
+2. Give execution permission:
+
+```bash
+chmod +x firewall_manager.sh
+```
+
+3. Execute the script using `sudo`:
+
+**Check firewall status:**
+
+```bash
+bash ./firewall_manager.sh status
+```
+
+**Enable firewall:**
+
+```bash
+bash ./firewall_manager.sh enable
+```
+
+**Disable firewall:**
+
+```bash
+bash ./firewall_manager.sh disable
+```
+
+**Allow a TCP port:**
+
+```bash
+bash ./firewall_manager.sh allow 443 tcp
+```
+
+**Allow a UDP port:**
+
+```bash
+bash ./firewall_manager.sh allow 53 udp
+```
+
+**Deny a port:**
+
+```bash
+bash ./firewall_manager.sh deny 8080 tcp
+```
+
+**Delete an existing firewall rule:**
+
+```bash
+bash ./firewall_manager.sh delete 8080 tcp
+```
+
+**Allow traffic from a specific IP address:**
+
+```bash
+bash ./firewall_manager.sh allow-ip 192.168.1.100
+```
+
+**Deny traffic from a specific IP address:**
+
+```bash
+bash ./bash.sh deny-ip 192.168.1.200
+```
+
+**Reset all firewall rules:**
+
+```bash
+bash ./firewall_manager.sh reset
+```
+
+The reset operation requires interactive confirmation:
+
+```text
+Reset ALL firewall rules? (yes/no):
+```
+
+Enter `yes` to proceed.
+
+**Example Output:**
+
+```text
+==========================================
+Firewall status
+==========================================
+
+Status: active
+
+To                         Action      From
+--                         ------      ----
+443/tcp                    ALLOW       Anywhere
+53/udp                     ALLOW       Anywhere
+8080/tcp                   DENY        Anywhere
+```
+
+**Available Commands:**
+
+| Command | Description |
+|---|---|
+| `status` | Display firewall status and configuration. |
+| `enable` | Enable the UFW firewall. |
+| `disable` | Disable the UFW firewall. |
+| `allow` | Allow traffic on a specified port and protocol. |
+| `deny` | Deny traffic on a specified port and protocol. |
+| `delete` | Delete a matching allow or deny port rule. |
+| `allow-ip` | Allow traffic from a specific IPv4 address. |
+| `deny-ip` | Deny traffic from a specific IPv4 address. |
+| `reset` | Remove all firewall rules after confirmation. |
+
+**Exit Codes:**
+
+| Exit Code | Description |
+|---|---|
+| `0` | Firewall operation completed successfully. |
+| `1` | Invalid arguments, missing dependencies, insufficient privileges, or validation failure. |
+
+**Note:**
+- Run the script with `sudo` because firewall configuration requires root privileges.
+- UFW must be installed on the Linux system.
+- The script currently supports IPv4 address validation only.
+- The default protocol for port operations is TCP.
+- Firewall rule changes can affect SSH and remote server connectivity.
+- Before enabling UFW on a remote server, ensure that SSH access (usually port 22) is allowed to avoid locking yourself out.
+- The `reset` operation removes existing firewall rules and should be used carefully.
+
