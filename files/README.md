@@ -1712,7 +1712,7 @@ For production environments, consider adding:
 
 **DevOps use cases:** Finding old logs, locating large files, identifying backup files, auditing directory contents, and investigating disk usage across Linux servers.
 
-## General Notes
+## Important Notes
 
 - Review each script's variables and command-line arguments before execution.
 - Test cleanup and permission-management scripts on non-production data first.
